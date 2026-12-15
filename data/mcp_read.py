@@ -1,4 +1,5 @@
 """Hai MCP server chỉ đọc, chạy ở hai process với hai bộ thông tin kết nối."""
+import hmac
 import os
 import sys
 from typing import Annotated, Any, Literal
@@ -35,6 +36,10 @@ class Identity:
     async def __call__(self, scope, receive, send):
         if scope["type"] == "http" and scope["path"].rstrip("/") in ("/mcp", "/metrics"):
             auth = dict(scope["headers"]).get(b"authorization", b"").decode("latin-1")
+            metrics_token=os.environ.get('METRICS_TOKEN')
+            if scope['path'].rstrip('/')=='/metrics' and metrics_token and hmac.compare_digest(auth.encode(),('Bearer '+metrics_token).encode()):
+                await self.app(scope,receive,send)
+                return
             try:
                 scheme, token = auth.split()
                 if scheme.lower() != "bearer":

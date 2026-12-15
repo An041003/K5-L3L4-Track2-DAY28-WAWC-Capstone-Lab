@@ -599,6 +599,61 @@ S["agent-api"]["depends_on"] = {
 }
 S["langfuse-worker"]["depends_on"]["langfuse-web"] = {"condition": "service_healthy"}
 
+
+# Bind the Data module's actual image, paths and environment to the shared stack.
+S["postgres"]["environment"]["DATA_READER_PASSWORD"] = E("DATA_READER_PASSWORD")
+S["postgres"]["volumes"].insert(-1, "./.work/data:/seed:ro")
+S["connect"]["environment"].update(
+    CONNECT_CONFIG_PROVIDERS="env",
+    CONNECT_CONFIG_PROVIDERS_ENV_CLASS="org.apache.kafka.common.config.provider.EnvVarConfigProvider",
+    CONNECT_CONFIG_PROVIDERS_ENV_PARAM_ALLOWLIST_PATTERN="CDC_PASSWORD",
+    CDC_PASSWORD=E("CDC_PASSWORD"),
+)
+S["kafka"]["environment"]["KAFKA_NUM_PARTITIONS"] = "1"
+S["register-cdc"].update(
+    entrypoint=[
+        "curl",
+        "-fsS",
+        "-o",
+        "/dev/null",
+        "-X",
+        "PUT",
+        "-H",
+        "Content-Type: application/json",
+        "--data-binary",
+        "@/config.json",
+        "http://connect:8083/connectors/day28/config",
+    ],
+    volumes=["./data/connector.json:/config.json:ro"],
+)
+for n in ("pipeline", "mcp-data", "mcp-knowledge"):
+    S[n].update(build="./data", image="vin-day28-data:local", pull_policy="never")
+    S[n]["environment"]["METRICS_TOKEN"] = E("METRICS_TOKEN")
+S["pipeline"]["environment"].update(
+    PGHOST="postgres",
+    INGEST_DB_PASSWORD=E("INGEST_DB_PASSWORD"),
+    KAFKA_BOOTSTRAP="kafka:9092",
+    S3_ENDPOINT="http://minio:9000",
+    MINIO_ROOT_USER="day28minio",
+    MINIO_ROOT_PASSWORD=E("MINIO_ROOT_PASSWORD"),
+    DOCUMENTS_FILE="/seed/documents.json",
+    EMBED_API_KEY=E("PIPELINE_LLM_KEY"),
+)
+S["pipeline"]["volumes"] = ["./.work/data:/seed:ro"]
+S["mcp-data"]["environment"].pop("DATABASE_URL")
+S["mcp-data"]["environment"].update(
+    PGHOST="postgres", DATA_READER_PASSWORD=E("DATA_READER_PASSWORD")
+)
+S["mcp-knowledge"]["environment"]["EMBED_API_KEY"] = E("KNOWLEDGE_LLM_KEY")
+for n, kind in [("mcp-data", "data"), ("mcp-knowledge", "knowledge")]:
+    S[n]["command"] = ["python", "mcp_read.py", kind]
+S["airflow"]["environment"].update(
+    AIRFLOW__WEBSERVER__WORKERS="1", AIRFLOW__CORE__PARALLELISM="2"
+)
+S["airflow-scheduler"]["environment"].update(AIRFLOW__SCHEDULER__PARSING_PROCESSES="1")
+S["prometheus"]["volumes"].append("./.work/metrics-token:/run/secrets/metrics-token:ro")
+
+
 names = [
     "pg-data",
     "kafka-data",

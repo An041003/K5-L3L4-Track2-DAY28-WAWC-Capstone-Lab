@@ -2,6 +2,10 @@
 
 Nhánh `feat/platform` cung cấp hạ tầng, Sandbox Runner, observability và bộ kiểm thử cho [đề lab](README.md). Xem [hợp đồng tích hợp và kết quả chạy](docs/PLATFORM-INTEGRATION.md) trước khi ghép Data và Agent. Danh sách cổng và phiên bản chuẩn nằm trong [SERVICES.md](docs/SERVICES.md).
 
+## Kiểm tra Data tích hợp
+
+Chạy make data-check, make data-verify rồi make data-stop để kiểm Data thực tế trên project và volume riêng. Xem [hợp đồng tích hợp](docs/PLATFORM-INTEGRATION.md) để kiểm CDC và embedding qua gateway thử. make up vẫn chờ module Agent trước khi dựng toàn bộ.
+
 ## Kiểm tra độc lập
 
 Dùng Docker Compose v2.24+ với Linux containers, Python 3.11+, GNU Make và PyYAML. Thực hiện tại thư mục gốc. Trên Windows có thể thay `make` bằng lệnh Python tương ứng trong [Makefile](Makefile). Nếu chạy trực tiếp `infra/orchestrate.py test-embedding`, chạy `python infra/orchestrate.py models` trước.

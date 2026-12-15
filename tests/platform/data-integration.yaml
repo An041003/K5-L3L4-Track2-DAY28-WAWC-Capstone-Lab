@@ -1,0 +1,5 @@
+# Separate project and volumes for Data integration.
+services:
+  litellm:
+    volumes:
+      - ./tests/platform/embed-gateway.yaml:/app/config.yaml:ro
