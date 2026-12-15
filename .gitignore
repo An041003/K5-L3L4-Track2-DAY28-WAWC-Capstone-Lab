@@ -1,0 +1,12 @@
+.env
+.openrouter.env
+.llm.env
+*.env
+*.pem
+*.key
+volumes/
+.work/
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
