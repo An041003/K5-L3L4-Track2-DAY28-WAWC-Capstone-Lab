@@ -1,0 +1,16 @@
+# Only for the separate day28-platform-check Docker project.
+# No Data schema or fixtures. Never initialize the team's Postgres volume here.
+name: day28-platform-check
+services:
+  postgres:
+    volumes:
+      - empty-sql:/opt/day28-data:ro
+  airflow:
+    volumes:
+      - empty-dags:/opt/airflow/dags:ro
+  airflow-scheduler:
+    volumes:
+      - empty-dags:/opt/airflow/dags:ro
+volumes:
+  empty-dags: {}
+  empty-sql: {}
