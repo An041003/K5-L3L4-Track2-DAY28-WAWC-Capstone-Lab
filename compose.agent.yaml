@@ -1,0 +1,95 @@
+x-common: &common
+  networks: [agents-net]
+  mem_limit: 384m
+  healthcheck:
+    test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+    interval: 15s
+    retries: 15
+x-client: &client
+  JWT_SECRET: ${JWT_SECRET:?}
+  LITELLM_BASE_URL: http://litellm:4000/v1
+  A2A_URL: http://research-agent:8000
+  A2A_TOKEN: ${A2A_TOKEN:?}
+services:
+  postgres:
+    environment:
+      AGENT_DB_PASSWORD: ${AGENT_DB_PASSWORD:?}
+      LITELLM_DB_PASSWORD: ${LITELLM_DB_PASSWORD:?}
+    volumes:
+      - ./services/20-agent.sql:/docker-entrypoint-initdb.d/20-agent.sql:ro
+  vllm-embedding:
+    image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.8
+    command: [--model-id, /model, --pooling, mean, --port, "8000", --max-client-batch-size, "16"]
+    volumes: [./.work/minilm:/model:ro]
+    environment: {HF_HUB_OFFLINE: "1", RAYON_NUM_THREADS: "2", OMP_NUM_THREADS: "2"}
+    networks: [models]
+    mem_limit: 3g
+  litellm:
+    image: ghcr.io/berriai/litellm:v1.111.0
+    command: [--config, /app/config.yaml, --port, "4000"]
+    ports: ["127.0.0.1:28108:4000"]
+    volumes: [./services/litellm/config.yaml:/app/config.yaml:ro]
+    networks: [agents-net, core-net, models]
+    mem_limit: 2g
+    depends_on:
+      postgres: {condition: service_healthy}
+    environment:
+      LLM_MODEL: ${LLM_MODEL:-openai/qwen3:4b-instruct-2507-q4_K_M}
+      LLM_API_BASE: http://host.docker.internal:11434/v1
+      LLM_API_KEY: ollama
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?}
+      DATABASE_URL: postgresql://litellm:${LITELLM_DB_PASSWORD:?}@postgres/litellm
+      LITELLM_TELEMETRY: "False"
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:4000/health/liveliness')"]
+      interval: 15s
+      retries: 15
+  mcp-actions:
+    <<: *common
+    build: ./services/mcp-actions
+    ports: ["127.0.0.1:28114:8000"]
+    networks: [agents-net, core-net]
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?}
+      DATABASE_URL: postgresql://agent_app:${APP_DB_PASSWORD:?}@postgres/capstone
+  research-agent:
+    <<: *common
+    build: ./services/research-agent
+    ports: ["127.0.0.1:28111:8000"]
+    environment:
+      <<: *client
+      LITELLM_API_KEY: ${RESEARCH_LLM_KEY:?}
+      MCP_KNOWLEDGE_URL: http://mcp-knowledge:8000/mcp
+      LLM_REASONING_EFFORT: ${LLM_REASONING_EFFORT:-}
+  sandbox-runner:
+    <<: *common
+    build: ./services/sandbox-runner
+    networks: [sandbox-net]
+    environment:
+      SANDBOX_TOKEN: ${SANDBOX_TOKEN:?}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+  agent-api:
+    <<: *common
+    networks: [agents-net, core-net, sandbox-net]
+    build: ./services/agent-api
+    ports: ["127.0.0.1:28101:8000"]
+    mem_limit: 512m
+    depends_on:
+      postgres: {condition: service_healthy}
+    environment:
+      <<: *client
+      DATABASE_URL: postgresql://agent_state:${AGENT_DB_PASSWORD:?}@postgres/agent
+      LITELLM_API_KEY: ${AGENT_LLM_KEY:?}
+      ANALYST_PASSWORD: ${ANALYST_PASSWORD:?}
+      VIEWER_PASSWORD: ${VIEWER_PASSWORD:?}
+      MCP_URL: http://litellm:4000/mcp
+      SANDBOX_URL: http://sandbox-runner:8000
+      SANDBOX_TOKEN: ${SANDBOX_TOKEN:?}
+      LANGFUSE_HOST: ${LANGFUSE_HOST:-}
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+      LLM_REASONING_EFFORT: ${LLM_REASONING_EFFORT:-}
+networks:
+  sandbox-net: {internal: true}
+  models: {internal: true}

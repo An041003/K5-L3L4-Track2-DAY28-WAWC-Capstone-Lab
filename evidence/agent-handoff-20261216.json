@@ -1,0 +1,40 @@
+{
+  "timestamp": "2026-12-15T18:02:53.000042+00:00",
+  "scope": "Person 2 handoff verification; shared fresh-volume acceptance remains with Platform",
+  "snapshot_commit": "ccfcddce31e01748ee9b24a211e8d1b74c08786d",
+  "fresh_project": "day28-full-20261216",
+  "shared_make_up": "BLOCKED during vLLM image pull: Docker drive D had about 17 MB free",
+  "shared_make_test": "NOT RUN; no claim of fresh 22-container acceptance",
+  "fresh_containers_running": [],
+  "storage": {
+    "active_disk": "E:/DockerData/DockerDesktopWSL/disk/docker_data.vhdx",
+    "pre_start_source_sha256": "6019FEFFA26A1659DF81FF66ADAA43C9173616863013C27122C88DD89125D79F",
+    "pre_start_copy_sha256": "6019FEFFA26A1659DF81FF66ADAA43C9173616863013C27122C88DD89125D79F",
+    "original_disk_removed_only_after_verified_copy_and_successful_engine_restore": true,
+    "launcher": "E:/DockerLocal/Start-Docker.ps1",
+    "remaining_host_issue": "Original LOCALAPPDATA Docker junction is invalid; launcher sets LOCALAPPDATA to E:/DockerLocal"
+  },
+  "original_volumes_checked": 44,
+  "missing_original_volumes": [],
+  "old_data_counts_before_acceptance": {
+    "accounts": 200,
+    "orders": 2000,
+    "credit_requests": 335
+  },
+  "restored_stack": {
+    "project": "day28-agent-dev",
+    "containers": 20,
+    "healthy": 20
+  },
+  "checks": {
+    "ruff": "PASS",
+    "platform_tests": "14/14 PASS",
+    "agent_gateway_tests": "13/13 PASS, disposable restored DBs removed",
+    "acceptance": "acceptance-5e5f72cc147c.json",
+    "prior_trace_failure_retained": "acceptance-3d96a39705b9.json",
+    "prometheus_up": 10,
+    "prometheus_total": 10
+  },
+  "performance": "Previous measured warm sequential GPU profile p95=18.75s retained; no new latency benchmark or concurrent/cold guarantee",
+  "fix": "Dev langfuse-web HOSTNAME=0.0.0.0; shared compose.yaml unchanged"
+}

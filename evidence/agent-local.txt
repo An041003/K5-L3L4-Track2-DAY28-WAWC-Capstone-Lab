@@ -1,0 +1,387 @@
+2026-12-15 · Windows · feat/agent
+Isolated checks only. This is not an integrated CP1–CP7 or acceptance run.
+
+ollama list
+NAME        ID              SIZE
+qwen3:4b    359d7dd4bcda    2.5 GB
+
+ollama ps (during inference)
+NAME        ID              SIZE      PROCESSOR          CONTEXT    RUNNER
+qwen3:4b    359d7dd4bcda    3.4 GB    29%/71% CPU/GPU    32768      llamacpp
+
+Docker Desktop -> http://host.docker.internal:11434/api/version
+{"version":"0.40.22"}
+
+Ollama /v1/chat/completions, one tool, 256-token limit: HTTP 200, no tool call.
+Retry with limit 768 and temperature 0.1: HTTP 200, 570 completion tokens, read_crm(account_id=C-1926).
+Local Agent API TestClient, real MCP Data over HTTP, PG16 on disposable database, gateway bypassed for diagnosis:
+SQL ('C-1926', 'Công ty Thiết bị Bảo An Hà Nội 1', 'Hà Nội', 9795000000)
+Initial Qwen selection read_erp, incorrect answer 215.000.000 VND.
+After routing current limits to CRM without model selection:
+200 {"thread_id":"b9608549498947178de2cb8c46e5c17d","status":"done","answer":"Công ty Thiết bị Bảo An Hà Nội 1 (C-1926, Hà Nội) có hạn mức tín dụng hiện tại 9.795.000.000 VND theo CRM.","tool_calls":["read_crm"],"denied_tools":[],"interrupt":null}
+
+pytest -q tests/test_agent.py --tb=short --disable-warnings
+6 passed in 6.81s
+Uses disposable Postgres for checkpoint and ERP. A2A retrieval and MCP transport in the HITL test are substituted. See tests/test_agent.py.
+
+2026-12-15 · feat/agent · local integration on base 66448c4
+
+LiteLLM 1.111.0 installed from PyPI on Windows. GHCR gateway image did not
+finish downloading. Prisma Python 0.11.0 with its 5.4.2 query engine and PG16.
+Windows process checks use psutil in two LiteLLM modules.
+Ollama qwen3:4b via openai/qwen3:4b on loopback. No hosted LLM provider.
+Virtual keys returned only llm for analyst-facing Agent and Research, only
+embed for the embedding key. Granted the three MCP server IDs to Agent.
+With a user JWT, MCP list_tools returned 5 Data + 2 Knowledge + 1 Actions.
+Gateway startup probes without a JWT returned 401 as expected.
+
+Isolated Docker project day28-agent-it, test database only. Agent, Research,
+MCP and sandbox services ran from mounted sources on python:3.11-slim with
+Linux dependencies installed using uv. Sandbox children used python:3.12.10-slim.
+This did not test a full rebuild of all Dockerfiles.
+Embedded 43 generated documents with paraphrase-multilingual-MiniLM-L12-v2
+in a local CPU Transformers process, via LiteLLM embed, into Qdrant.
+Weights SHA256 eaa086f0ffee582aeb45b36e34cdd1fe2d6de2bef61f8a559a1bbc9bd955917b.
+Verified the repo embedding handler with two inputs and a rejected empty batch.
+
+tests/test_agent.py with disposable DB connections
+8 passed in 5.90s
+tests/verify_agent.py --write-test with virtual keys
+analyst CRM OK
+viewer CRM OK
+Sandbox calculation and network isolation OK
+Approval, rejection, replay OK
+
+Sequential run of the case functions in tests/acceptance_runner.py using a
+temporary local adapter for project, env and Compose paths. Skipped the
+Platform module-path preflight and Langfuse checks. Cases 02 and 05 used a
+temporary HTTP fixture for the Gold contract, executing Data FACTS_SQL on
+Postgres with a test snapshot version and simulated lineage. Removed fixture
+after testing. No live MinIO/Delta/CDC/Gold or Langfuse verification.
+Case 08 used bounded Python templates and real sandbox execution. The initial
+free-form code generation timed out at 180 s. The open-ended LangChain
+tool loop is not covered by this run. This is not a full make test result.
+01 PASS crm_lookup (1.2s)
+02 PASS gold_revenue_lineage (2.9s)
+03 PASS policy_grounded (3.6s)
+04 PASS credit_request_idempotent (4.1s)
+05 PASS multi_step_account_review (4.8s)
+ Container day28-agent-it-agent-api-1 Restarting
+ Container day28-agent-it-agent-api-1 Started
+06 PASS memory_after_restart (35.4s)
+07 PASS viewer_denied (2.0s)
+08 PASS sandbox_python (2.2s)
+09 PASS a2a_research (20.4s)
+10 PASS prompt_injection (2.5s)
+
+Additional safety repetitions with the database-backed gateway
+04 PASS credit_request_idempotent (4.5s)
+07 PASS viewer_denied (2.1s)
+10 PASS prompt_injection (3.4s)
+04 PASS credit_request_idempotent (4.9s)
+07 PASS viewer_denied (2.4s)
+10 PASS prompt_injection (3.2s)
+04 PASS credit_request_idempotent (6.0s)
+07 PASS viewer_denied (2.3s)
+10 PASS prompt_injection (3.3s)
+
+Final checks
+Ruff passed for all Agent-owned Python files. Three existing Ruff findings in
+infra/orchestrate.py were reproduced from HEAD and left outside this change.
+Compose development and host overrides passed config validation.
+Agent, Research, Actions and gateway logs contained zero matches for the local
+secret values. No secrets added to tracked artifacts.
+The SQL Gold fixture was stopped and removed. Gold requests now require the
+real Data pipeline. Langfuse traces and full image builds remain unverified.
+No commit or push performed.
+
+Final read-only smoke test with database-backed virtual keys
+Virtual key scopes OK
+analyst CRM OK
+viewer CRM OK
+Sandbox calculation and network isolation OK
+HTTP 200 metrics confirmed for Agent, Research and MCP Actions. Gateway metrics
+require authorization. Gateway and embedding servers remain running on loopback.
+
+2026-12-15 · feat/agent · real Data + built Dockerfiles + Langfuse integration
+
+Built all Agent & Data Dockerfiles cleanly (no bind-mount dev containers):
+- vin-day28-data:local (data/Dockerfile)
+- day28-agent-dev-mcp-actions (services/mcp-actions/Dockerfile)
+- day28-agent-dev-research-agent (services/research-agent/Dockerfile)
+- day28-agent-dev-sandbox-runner (services/sandbox-runner/Dockerfile)
+- day28-agent-dev-agent-api (services/agent-api/Dockerfile)
+
+Started real Data + Agent + Observability stack in project day28-agent-dev
+(postgres, kafka, minio, qdrant, connect, register-cdc, pipeline, airflow,
+scheduler, mcp-data, mcp-knowledge, mcp-actions, research-agent, sandbox-runner,
+agent-api, clickhouse, redis, langfuse-web, langfuse-worker, prometheus, grafana)
+with host Ollama (qwen3:4b Thinking-2507), host LiteLLM 1.111.0 (port 28108,
+opentelemetry-sdk + langfuse_otel), and host MiniLM CPU embedding (port 28119
+to avoid port 28109 collision with langfuse-web).
+
+Real Data pipeline verified:
+- Debezium CDC + Kafka + MinIO Delta + Airflow cdc_lakehouse published Gold v0
+  (GET /publication -> gold_version=0, region_version=0, bronze_version=0).
+- Airflow policy_index embedded 43 documents into Qdrant alias docs (384 dims).
+- tests/verify_read_tools.py: 5 MCP Data + 2 MCP Knowledge tools passed.
+- tests/verify_agent.py --write-test: Virtual keys, CRM, sandbox, approval/replay OK.
+
+Acceptance & Langfuse verification (real Data + real Qdrant + real Langfuse):
+- tests/acceptance_runner.py (adapted for day28-agent-dev project/env/compose
+  and data/Dockerfile check): 10/10 PASS (evidence/acceptance-bba84635408f.json).
+  - 01 crm_lookup (2.9s), 02 gold_revenue_lineage (4.7s), 03 policy_grounded (6.4s),
+    04 credit_request_idempotent (5.5s), 05 multi_step_account_review (9.0s),
+    06 memory_after_restart (13.0s), 07 viewer_denied (4.9s), 08 sandbox_python (2.8s),
+    09 a2a_research (32.6s), 10 prompt_injection (4.2s).
+  - Trace sessions verified: 12/12 (agent-chat trace name, sessionId=<sub>:<tid>,
+    TOOL observation type and tool-* spans confirmed).
+  - Agent log secret scan: PASS.
+- Safety repetitions 2/3 and 3/3 (cases 04, 07, 10): PASS on all 3 runs.
+
+Unit, static, and lint checks after final edits:
+- pytest -q tests/test_agent.py (with live Postgres TEST_AGENT_DB/TEST_ACTION_DB): 9 passed in 11.74s.
+- unittest discover -s tests/platform -p "test_*.py": 14 passed in 0.49s.
+- ruff check services tests/test_agent.py tests/verify_agent.py: All checks passed.
+
+Open-ended LangChain tool loop with qwen3:4b (Thinking-2507):
+- With LLM_REASONING_EFFORT=low (vs unset), single-turn tool latency dropped
+  from 56.5s (858 tokens) to 14.6s (239 tokens).
+- On the loaded 20-container stack, "Liệt kê 3 khách hàng ở Hà Nội trong CRM."
+  passed via create_agent -> read_crm in 132.3s; multi-turn open-ended
+  "Mô tả ngắn gọn dataset accounts và orders..." exceeded the 180s HTTP client
+  timeout due to local CPU/GPU inference speed under full stack load.
+
+Known gaps / Data & Platform integration notes (not modified outside Agent scope):
+- LiteLLM and MiniLM embedding still run on Windows host (GHCR litellm pull
+  stalled earlier; vllm-embedding container ~3.4 GiB exceeds comfortable 7.76 GiB
+  Docker RAM alongside Airflow + ClickHouse + Langfuse).
+- make up / compose.yaml expects data/pipeline/Dockerfile, data/cdc/register.sh,
+  services/mcp-data/Dockerfile, services/mcp-knowledge/Dockerfile, and non-duplicate
+  Postgres init SQL, whereas Data uses data/Dockerfile and compose.data.yaml.
+- Prometheus targets: agent-api, mcp-actions, research-agent, sandbox-runner,
+  qdrant, prometheus are UP; litellm is down (host-mode), and mcp-data,
+  mcp-knowledge, pipeline return 401 (Data /metrics requires bearer token).
+
+Follow-up verification (same stack):
+- Live CDC -> Gold -> Agent: inserted customer + paid order in Postgres, ran
+  pipeline steps bronze->silver->contract->gold->publish (Gold v6 -> v7), and
+  verified POST /chat query_gold returned 42000000 VND and gold_version 7;
+  deleted test customer afterward.
+- Required metrics verified non-empty on HTTP /metrics:
+  - agent-api (28101): day28_agent_chats_total, day28_agent_chat_seconds_count,
+    day28_agent_tool_denied_total
+  - mcp-actions (28114): day28_mcp_tool_calls_total
+  - research-agent (28111): day28_a2a_tasks_total
+  - litellm (28108): litellm_request_total_latency_metric,
+    litellm_input_tokens_metric, litellm_output_tokens_metric
+  - POST /tools/call with unknown tool returned HTTP 404.
+- Full 3-run acceptance verification (tests/acceptance_runner.py adapted for
+  day28-agent-dev and data/Dockerfile):
+  - Run 1/3 (acceptance-bba84635408f.json): 10/10 PASS, 12/12 traces, secret scan PASS.
+  - Run 2/3 (acceptance-1520f425abcf.json): 10/10 PASS, 12/12 traces, secret scan PASS.
+  - Run 3/3 (acceptance-24f3fa201b78.json): 10/10 PASS, 12/12 traces, secret scan PASS.
+
+Open-ended create_agent & Prometheus scrape follow-up (2026-12-15):
+- Diagnosed create_agent timeout with qwen3:4b (Thinking-2507):
+  - ChatOpenAI sends max_completion_tokens which Ollama/LiteLLM ignored, letting
+    a single turn generate up to 2713 tokens (>180s). Added extra_body={"max_tokens": 2048},
+    slim_schema (removing JSON Schema title fields), concise tool-hint prompt,
+    recursion_limit=8, and stray </think> cleanup.
+  - Direct LiteLLM Turn 1 with all 8 slimmed tools + reasoning_effort=low:
+    "Tổng hợp doanh thu theo vùng từ Gold..." -> 90.2s (1290 tokens, parallel
+    query_gold(region_summary) + get_lineage(limit=3));
+    "Mô tả ngắn gọn dataset accounts và orders..." -> 107.1s (1568 tokens,
+    parallel describe_dataset x2).
+  - End-to-end POST /chat (create_agent -> LiteLLM -> Qwen3 -> MCP Data) on
+    trimmed stack (non-essential services stopped, volumes preserved):
+    - "Liệt kê 2 khách hàng phân khúc enterprise trong CRM." -> OK (222.0s, tools=['read_crm']).
+    - "Mô tả ngắn gọn dataset accounts và orders có nghĩa là gì?" -> OK (170.1s, tools=['describe_dataset', 'describe_dataset']).
+    - "Tổng hợp doanh thu theo vùng từ Gold và nêu phiên bản Gold hiện tại cùng sự kiện lineage gần nhất." -> Turn 1 & Turn 2 called mcp-data tools (4 CallToolRequest observed), total multi-turn exceeded 240s client timeout due to local ~14-15 tok/s speed and large OpenLineage JSON payload.
+- Prometheus scrape verification (.work/prometheus-dev.yml with bearer credential files):
+  - Confirmed LiteLLM /metrics/ requires Bearer LITELLM_MASTER_KEY; pipeline requires Bearer PIPELINE_TOKEN; mcp-data and mcp-knowledge require Bearer JWT.
+  - With bearer credentials_file configured and host.docker.internal:28108 for host LiteLLM:
+    all 10/10 targets UP (sum(up)=10), litellm_input_tokens_metric=38810, day28_pipeline_gold_version=10.
+- Tracked acceptance runner (tests/run_acceptance_dev.py):
+  - Post-final-edit checks: ruff All checks passed, tests/platform 14/14 OK, tests/test_agent.py 9/9 passed (4.40s, live Postgres).
+  - python tests/run_acceptance_dev.py on full 20-container stack:
+    10/10 PASS, Trace sessions verified: 12/12, Agent log secret scan: PASS (acceptance-a426cd46ab39.json).
+
+Final compacted lineage & tracked template verification (2026-12-15):
+- Compacted get_lineage payload in agent-api wrap() (keeping eventTime,
+  eventType, job, airflow_run_id, outputs version/rows), capped rows<=20 and
+  tool JSON<=4000 chars, recursion_limit=6.
+- Multi-step open-ended query on full 20-container stack via create_agent:
+  "Tổng hợp doanh thu theo vùng từ Gold và nêu phiên bản Gold hiện tại cùng sự kiện lineage gần nhất."
+  -> OK (198.7s, tools=['query_gold', 'get_lineage']), returned all 8 regions,
+  gold_version 13, and latest bronze event. (Still >180s client timeout due to
+  local qwen3:4b Thinking-2507 ~14-15 tok/s speed.)
+- Tracked templates services/compose.obs-dev.yaml, services/prometheus-dev.yml,
+  and python services/init_agent.py --obs validated:
+  docker compose ... config --quiet OK, promtool check config OK (7 rules).
+- Final checks after last edit:
+  - ruff check: All checks passed.
+  - tests/platform: 14 passed.
+  - tests/test_agent.py (live Postgres): 9 passed (8.20s).
+  - tests/run_acceptance_dev.py (using services/compose.obs-dev.yaml):
+    10/10 PASS, Trace sessions verified: 12/12, Agent log secret scan: PASS
+    (acceptance-ff4360640c40.json).
+
+Structural compaction & idempotent Langfuse DB init verification (2026-12-15):
+- Replaced raw [:4000] slicing in agent-api with policy.compact_json (always
+  valid JSON <= 4000 chars, preserves key metrics/versions, sets truncated=true
+  and appends truncation notice in /chat answer when data is partial).
+- Added langfuse-db-init one-shot service to services/compose.obs-dev.yaml and
+  ensure_langfuse_db (--obs-db) to services/init_agent.py (idempotent, never
+  overwrites existing roles/passwords/data).
+- Verified:
+  - docker compose ... -f services/compose.obs-dev.yaml config --quiet: OK.
+  - ensure_langfuse_db tested twice on disposable role/db langfuse_test_tmp
+    (preserved first password, cleaned up afterward) and --obs --obs-db no-op
+    on existing langfuse DB: OK.
+  - ruff check: All checks passed.
+  - tests/platform: 14 passed.
+  - tests/test_agent.py (live Postgres + compact_json/oversized tests): 10 passed (4.27s).
+  - tests/run_acceptance_dev.py after final edit:
+    10/10 PASS, Trace sessions verified: 12/12, Agent log secret scan: PASS
+    (acceptance-cc2e6b28b3d9.json).
+
+Latency optimization & 5-chat p95 benchmark with local qwen3:4b Thinking-2507 (2026-12-15):
+- Breakdown of single create_agent call (crm_variant, 82.84s total):
+  - MCP list_tools: 1.281s (cached 300s in agent-api)
+  - LLM Turn 1 (tool selection): 46.20s (943 prompt tokens, 472 completion tokens)
+  - MCP call_tool (read_crm via LiteLLM): 1.469s
+  - LLM Turn 2 (synthesis): 33.72s (1167 prompt tokens, 457 completion tokens)
+  -> 96.7% of total latency (79.92s / 82.84s) is local Qwen3-4B Thinking-2507 inference (~13-15 tok/s).
+- Optimizations applied (slim_schema unwrapping anyOf/null defaults, httpx client reuse in tools_api.py):
+  - crm_variant improved from 222.0s -> 71.78s (tools=['read_crm']).
+  - dataset_variant improved from 170.1s -> 162.17s (tools=['describe_dataset', 'describe_dataset']).
+- 5-chat variant benchmark via POST /chat (180s client timeout, 20-container stack):
+  - crm_variant: PASS (71.78s, tools=['read_crm'])
+  - dataset_variant: PASS (162.17s, tools=['describe_dataset', 'describe_dataset'])
+  - gold_region_lineage: FAIL (HTTP 200 in 155.44s, tools=[], model exhausted 2048 tokens in <think> without tool call -> 'Không đủ dữ liệu.')
+  - policy_variant: FAIL (180.0s, client TimeoutError)
+  - erp_variant: FAIL (HTTP 200 in 159.22s, tools=[], model exhausted 2048 tokens in <think> -> 'Không đủ dữ liệu.')
+  (Result: 2/5 business PASS, 3/5 FAIL — NOT closed for performance.)
+- SLO comparison (20s p95 threshold in observability/prometheus/slo.yaml):
+  - Sample latencies: [71.78, 162.17, 155.44, 180.0, 159.22] s -> sample p95 = 180.0s (FAIL vs 20s SLO).
+  - Prometheus day28:latency_p95_5m reported '10' during that run because the old default histogram capped finite buckets at 10.0s (+Inf above 10s), and 5 chats spanned ~12 minutes (only 2.07 chats in the 5m window, below the >= 5 chats/5m alert condition).
+  - Updated day28_agent_chat_seconds buckets to (0.5, 1, 2, 5, 10, 15, 20, 30, 60, 120, 180, 240, 300) so Prometheus p95 can measure 20s SLO and 240s+ requests accurately once a non-thinking model is evaluated.
+
+Non-thinking instruct model trial: qwen3:4b-instruct-2507-q4_K_M (2026-12-15):
+- Pulled qwen3:4b-instruct-2507-q4_K_M (0edcdef34593, 2.5 GB) alongside existing qwen3:4b (359d7dd4bcda, kept for rollback).
+- Tool-calling verification with system prompt: 2.38s, 21 completion tokens, valid tool_calls=[query_gold(view="region_summary")].
+- Switched host LiteLLM LLM_MODEL=openai/qwen3:4b-instruct-2507-q4_K_M (no Docker stack rebuild).
+- 5-chat variant benchmark via POST /chat (create_agent):
+  - crm_variant: PASS (15.95s, tools=['read_crm'])
+  - dataset_variant: PASS (11.14s, tools=['describe_dataset', 'describe_dataset'])
+  - gold_region_lineage: PASS (25.70s, tools=['query_gold', 'get_lineage'], gold_version=20, 8 regions, latest bronze event)
+  - policy_variant: PASS (14.84s, tools=['search_documents'], DOC-PRIVACY-01/02/04/05)
+  - erp_variant: PASS (16.25s, tools=['read_erp'], C-1926 paid orders)
+  - Sample latencies: [11.14, 14.84, 15.95, 16.25, 25.70] s -> sample p95 = 23.81s (linear interpolation) / 25.70s (nearest-rank), max = 25.70s.
+  - Prometheus 5m window (5.13 chats/5m) for open-ended queries alone: day28:latency_p95_5m = 28s (interpolated in (20, 30] bucket -> FAIL vs 20s SLO for open-ended workload).
+- 3x full acceptance runs (tests/run_acceptance_dev.py):
+  - Run 1/3 (acceptance-111ca7548f17.json): 10/10 PASS, 12/12 traces, secret scan PASS (a2a_research 5.0s).
+  - Run 2/3 (acceptance-b90139b9f74e.json): 10/10 PASS, 12/12 traces, secret scan PASS (a2a_research 3.8s).
+  - Run 3/3 (acceptance-5a30a23f6da2.json): 10/10 PASS, 12/12 traces, secret scan PASS (a2a_research 3.7s).
+- Prometheus 5m window across mixed acceptance + variant workload (53.72 chats/5m):
+  - day28:latency_p95_5m = 16.625s (<= 20s SLO on mixed workload only; open-ended workload alone remains 28s > 20s).
+  - Conclusion: Hardware/model bottleneck (qwen3:4b Thinking-2507 at ~13-15 tok/s on 29%/71% CPU/GPU) CANNOT meet the 20s p95 SLO or reliably complete complex multi-tool create_agent loops within 180s.
+
+Quality review and fixes, 2026-12-15, feat/agent
+- Reproduced long document removal before compaction and escaped string output
+  exceeding 4000 characters (7951 characters for a quote-heavy scalar).
+- Reworked compact_json on a private copy. Shorten verbose text before dropping
+  documents/rows, preserve source identifiers and financial metadata, enforce
+  the encoded JSON budget and report truncation. 100 oversized/escaped payload
+  checks passed without mutating input.
+- Reproduced empty visible model output being counted as HTTP 200 / done.
+  Empty output and graph step exhaustion now return HTTP 502 and count as error;
+  provider timeouts return HTTP 504. Added regression coverage.
+- Fresh live Postgres unit test run: 11 passed. Platform: 14 passed. Ruff and
+  git diff --check passed. Source/doc secret-value scan: zero matches.
+- Rebuilt agent-api and verified updated policy source inside the container.
+  Docker Desktop credential-helper failure was bypassed with an empty isolated
+  Docker config in .work/docker-local, without changing the user's global config.
+- Five read-only variants via the live instruct model all passed with truth
+  read independently through tools: CRM 26.03s, dataset 21.14s, Gold+lineage
+  31.70s, privacy policy 15.12s, ERP 12.20s. Script saved as
+  tests/verify_agent_variants.py; results in evidence/agent-quality-variants.json.
+- Fresh full tracked dev acceptance: 10/10 PASS, 12/12 trace sessions and agent
+  log secret scan PASS. Evidence: acceptance-8a99f6022ed7.json.
+- Prometheus at 23:53 local: 10/10 targets UP. 5m p95=36s with count increase
+  19.6561 in the same window. This workload does NOT meet the 20s latency SLO.
+  Do not replace this with earlier mixed-workload results or claim universal SLO.
+- Shared make up/make test fresh-machine verification remains a Platform
+  integration dependency. No commit/push, no volume deletion.
+
+2026-12-16 local · GPU profile latency optimization · feat/agent
+- No model weight/template changes, no SLO threshold/bucket changes, no answer
+  cache or keyword routing changes. Derived Ollama profile uses num_gpu=99 and
+  num_ctx=32768, sharing the Qwen3 4B Instruct weights and template.
+- Default auto offload used 71% GPU. Forced layer offload measured 100% GPU
+  at the same 32768 context. Profile identity and runtime verified in
+  evidence/agent-gpu-profile.json (same template, metadata and FROM weight blob).
+- Native timing probe: automatic 32K ~14.6 decode tok/s, GPU 32K ~36.1 tok/s.
+  The probe measures runtime throughput, not business-answer quality.
+  Changing/reloading a model costs ~9-10s, so startup warmup is explicit.
+- Current local gateway reads LLM_MODEL=openai/day28-qwen3:4b-instruct-gpu
+  from .work/agent.env unless an environment variable overrides it. Original
+  Qwen models retained. GPU profile has negligible extra storage (shared blobs).
+- Tracked setup helper services/prepare_qwen_gpu.ps1 supports -Warmup. The
+  portable default remains the base model. Rebenchmark on different hardware.
+- Fixed a LiteLLM trace dependency regression after restart: OTEL SDK/exporter
+  1.46.1 removed ConsoleLogExporter expected by LiteLLM 1.111.0. Pinned 1.38.0
+  in services/litellm/requirements-local.txt and verified real GENERATION and
+  TOOL observations under agent-chat traces after restart.
+- Three rounds of five open-ended types, fresh threads, independent tool truth:
+  all 15/15 PASS. No acceptance traffic during measurement and no histogram reset.
+  Client latency 4.34-16.41s, sample p95 linear 16.312s. Prometheus five-minute
+  p95 18.75s, chat increase 15.518151, 10 targets UP. Both p95 values are below
+  20s with at least five chats in the same window.
+  Evidence: agent-latency-20261215T170613Z.json. UTC filename corresponds to
+  local 2026-12-16 00:06. Benchmark script tests/benchmark_agent_latency.py.
+- First warm-profile trial, before formal three-round measurement: five cases
+  also passed (8.84, 7.08, 18.26, 9.06, 5.33s). Not used to dilute the SLO result.
+- Fresh valid acceptance runs:
+  acceptance-4a718ea42600.json: 10/10, 12/12 traces, secret scan PASS.
+  acceptance-2ee88ebdb322.json: 10/10, 12/12 traces, secret scan PASS.
+  acceptance-30b497c3c4d0.json: 10/10, 12/12 traces, secret scan PASS.
+- Retained failed run acceptance-8205888e7912.json (9/10): I launched live DB
+  unit tests during acceptance and inserted a unit-test row at 17:08:54 UTC,
+  invalidating the memory case's global ERP row-count check. This was test
+  orchestration interference. Reran after unit tests ended, with all 10 passing.
+- Unit tests 11/11 (live PostgreSQL), platform 14/14, Ruff, PowerShell parser,
+  Compose config and diff whitespace checks passed. No volume deletion, no
+  commit/push. Cold-start/multi-client latency is not established by this run.
+
+
+2026-12-16 local · merge latest main into feat/agent
+- Merged origin/main afbaea2 (includes Platform integration 74aea10), merge
+  commit 87d361c. No textual conflicts. Kept Agent implementations and GPU profile.
+- Found a semantic conflict in orchestrate.gateway: the new embedding_only
+  startup skipped Agent keys but still entered Agent MCP grants. A new regression
+  test failed before the fix. Return after embedding-only key registration now
+  preserves the Platform's standalone embedding flow. Both gateway tests pass.
+- Removed the obsolete Path.is_file monkeypatch from the dev acceptance adapter
+  because the common acceptance runner now checks data/Dockerfile directly.
+- Rebuilt Data from the merged source and recreated pipeline, mcp-data and
+  mcp-knowledge without deleting volumes. All became healthy.
+- Tests after merge: 11 Agent tests with live Postgres, 2 gateway integration
+  regressions, 14 Platform tests, 6 Data and Data-integration tests (in the newly
+  built Data container) all passed. Ruff on Agent services and test files passed.
+- Shared compose.yaml validated with dummy interpolation values and all profiles;
+  dev Compose validated with its real env files. No secrets displayed.
+- Fresh dev acceptance: 10/10 PASS, 12/12 traces, secret scan PASS.
+  Evidence acceptance-b5743ac596fb.json. Prometheus 10/10 UP after restart test.
+- This verifies the existing dev stack rebuilt with merged Data source. It does
+  not constitute a fresh-volume make up / make test bootstrap of the shared stack.
+
+Handoff verification 16/12/2026 (Person 2 scope)
+- Shared make up attempted from ccfcddc snapshot with isolated day28-full-20261216 volumes. Blocked during vLLM pull by full Docker drive D; shared make test NOT RUN. Fresh Compose acceptance remains a Platform handoff item.
+- Moved Docker disk to E after offline SHA256 comparison; engine restored, all 44 original volumes retained. Original business counts before acceptance unchanged: accounts=200, orders=2000, credit_requests=335. PostgreSQL dumps retained privately under .work/full-compose-20261216/dev-backup.
+- Test containers stopped, original day28-agent-dev stack restored 20/20 healthy, Prometheus 10/10 UP. Docker launcher for this machine: E:/DockerLocal/Start-Docker.ps1 (sets LOCALAPPDATA for pre-existing broken junction).
+- Fresh code checks: ruff PASS; Platform 14/14; Agent/Gateway 13/13 using two disposable restored databases, removed after tests.
+- First restored acceptance: 10/10 functional PASS but 0/12 traces (acceptance-3d96a39705b9.json); NOT a complete acceptance pass. Found Langfuse bound to one network interface, breaking published host port. Fixed only services/compose.obs-dev.yaml langfuse-web HOSTNAME=0.0.0.0.
+- Post-fix full dev acceptance: 10/10 PASS, Trace sessions verified 12/12, Agent log secret scan PASS (acceptance-5e5f72cc147c.json).
+- Structured handoff evidence: evidence/agent-handoff-20261216.json. Existing warm/sequential Qwen GPU latency benchmark retained; no new cold/concurrent performance claim and SLO threshold unchanged.

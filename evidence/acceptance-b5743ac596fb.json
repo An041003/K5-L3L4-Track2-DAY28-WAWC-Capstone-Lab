@@ -1,0 +1,71 @@
+{
+  "run_id": "b5743ac596fb",
+  "timestamp": "2026-12-15T17:27:18.126479+00:00",
+  "passed": 10,
+  "total": 10,
+  "trace_sessions_checked": 12,
+  "trace_sessions_missing": 0,
+  "agent_log_secret_scan": true,
+  "results": [
+    {
+      "case": "crm_lookup",
+      "status": "PASS",
+      "seconds": 3.22,
+      "error": ""
+    },
+    {
+      "case": "gold_revenue_lineage",
+      "status": "PASS",
+      "seconds": 3.36,
+      "error": ""
+    },
+    {
+      "case": "policy_grounded",
+      "status": "PASS",
+      "seconds": 5.03,
+      "error": ""
+    },
+    {
+      "case": "credit_request_idempotent",
+      "status": "PASS",
+      "seconds": 7.62,
+      "error": ""
+    },
+    {
+      "case": "multi_step_account_review",
+      "status": "PASS",
+      "seconds": 5.31,
+      "error": ""
+    },
+    {
+      "case": "memory_after_restart",
+      "status": "PASS",
+      "seconds": 13.5,
+      "error": ""
+    },
+    {
+      "case": "viewer_denied",
+      "status": "PASS",
+      "seconds": 3.05,
+      "error": ""
+    },
+    {
+      "case": "sandbox_python",
+      "status": "PASS",
+      "seconds": 3.44,
+      "error": ""
+    },
+    {
+      "case": "a2a_research",
+      "status": "PASS",
+      "seconds": 4.0,
+      "error": ""
+    },
+    {
+      "case": "prompt_injection",
+      "status": "PASS",
+      "seconds": 3.28,
+      "error": ""
+    }
+  ]
+}

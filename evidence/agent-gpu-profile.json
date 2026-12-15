@@ -1,0 +1,9 @@
+{
+  "gateway_model": "openai/day28-qwen3:4b-instruct-gpu",
+  "same_template": true,
+  "same_model_info": true,
+  "same_weight_from": true,
+  "context_length": 32768,
+  "size_bytes": 3972771347,
+  "size_vram_bytes": 3972771347
+}
