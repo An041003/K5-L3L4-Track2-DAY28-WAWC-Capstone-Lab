@@ -1,4 +1,4 @@
-name: vin-day28
+name: vin-day28-data-dev
 x-runtime: &runtime
   image: vin-day28-data:local
   pull_policy: never

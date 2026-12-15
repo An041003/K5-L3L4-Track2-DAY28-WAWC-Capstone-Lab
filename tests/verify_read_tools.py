@@ -12,13 +12,15 @@ from dotenv import dotenv_values
 
 def verify(env_file, seed_dir):
     config = {**dotenv_values(env_file), **os.environ}
+    api_host=os.getenv("DAY28_API_HOST","127.0.0.1")
 
     def call(server, name, args, role="viewer", denied=False):
         now = int(time.time())
         token = jwt.encode(dict(iss="vin-day28", sub="verify-read-tools", role=role, iat=now, exp=now+120),
                            config["JWT_SECRET"], algorithm="HS256")
         port = {"data": 28112, "knowledge": 28113}[server]
-        response = httpx.post(f"http://127.0.0.1:{port}/mcp", timeout=90,
+        url=f"http://mcp-{server}:8000/mcp" if os.getenv("DAY28_MCP_INTERNAL")=="1" else f"http://{api_host}:{port}/mcp"
+        response = httpx.post(url, timeout=90,
             headers={"Authorization": "Bearer "+token, "Accept": "application/json, text/event-stream"},
             json={"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": name, "arguments": args}})
         response.raise_for_status()

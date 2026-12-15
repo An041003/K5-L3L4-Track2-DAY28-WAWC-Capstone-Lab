@@ -1,59 +1,74 @@
-# Tích hợp Platform với Data và Agent
+# Tích hợp Platform, Data và Agent
 
-Xem [hướng dẫn chạy](../PLATFORM_README.md), [hợp đồng API](API-SPEC.md) và [10 case chấp nhận](../tests/ACCEPTANCE.md). Nhánh Platform giữ nguyên README, TEAM, rubric, pseudocode, đề kiểm thử và tài liệu gốc. Phân chia bên dưới theo gói tích hợp. Chưa có mã ứng dụng của hai nhánh còn lại tại thời điểm kiểm tra.
+Cấu hình tổng sử dụng source Data của Hưng tại `data/`. Sinh Compose bằng `python infra/build_compose.py` sau khi sửa generator. Xem [hướng dẫn chạy](../PLATFORM_README.md), [API-SPEC.md](API-SPEC.md) và [thiết kế Data](NGUOI-1-DATA.md).
 
-## Các dependency đang chờ
+## Service và quyền
 
-| Chủ sở hữu | Đường dẫn | Giao diện cần ghép |
-|---|---|---|
-| Data | `data/postgres/*.sql` | SQL theo thứ tự tên file trong DB `capstone`. Schema, seed xác định, publication, grant và định nghĩa doanh thu do Data quản lý. |
-| Data | `data/cdc/register.sh` | Bash chạy trong image Connect. Nhận `CONNECT_URL`, `CDC_PASSWORD`. Đăng ký lại an toàn, thoát khác 0 nếu lỗi. |
-| Data | `data/dags/**/*.py` | Hai DAG gọi `PIPELINE_URL` bằng `PIPELINE_TOKEN`. Cần chạy được lần đầu không cần bật thủ công. |
-| Data | `data/pipeline/Dockerfile` | API 8000, đọc Kafka, ghi MinIO và serving, index Qdrant. `GET /publication` trả `gold_version` sau publish, kể cả giá trị 0. |
-| Data | `services/mcp-data/Dockerfile` và `services/mcp-knowledge/Dockerfile` | `/mcp` streamable HTTP, kiểm JWT. Dùng pipeline và Postgres hoặc Qdrant kèm lọc vai trò. |
-| Agent | `services/litellm/config.yaml` | Alias `llm` lấy model từ `LLM_MODEL` và key từ `.llm.env`. Alias `embed` dùng `http://vllm-embedding:8000/v1`, mode embedding, giá 0. Bật DB, virtual keys, MCP forwarding, Prometheus và Langfuse. |
-| Agent | `services/mcp-actions/Dockerfile` | Kiểm vai trò, idempotency key và giới hạn giao dịch. |
-| Agent | `services/research-agent/Dockerfile` | Agent card công khai, A2A JSON-RPC có bearer, trả artifact và trích dẫn. |
-| Agent | `services/agent-api/Dockerfile` | API theo đặc tả, JWT, HITL, bộ nhớ Postgres, sandbox, A2A, Langfuse và metrics. |
-
-Các API tự build lắng nghe `0.0.0.0:8000` trong container, có Python trên PATH cho healthcheck `/health`. Cho phép Prometheus truy cập `/metrics` qua mạng nội bộ. LiteLLM dùng `/metrics/`. Nếu yêu cầu xác thực scrape bổ sung, thống nhất với Platform trước khi ghép. Cổng host chỉ bind `127.0.0.1` theo [bảng cổng](SERVICES.md).
-
-## Khởi động và quyền
-
-1. `make up` kiểm tra file bắt buộc và cấu hình provider trước khi chạm volume nhóm. Tải model nếu thiếu, kiểm trọng số, chuẩn bị image sandbox, chạy core, tạo bucket `lake`, `artifacts`, `langfuse` và kiểm tra API Qdrant.
-2. Postgres khởi tạo một lần với `wal_level=logical`, extension `vector` và các DB `capstone`, `airflow`, `litellm`, `langfuse`, `agent`. Ba DB ứng dụng trùng tên role tương ứng, DB `agent` thuộc `agent_state`. Các file SQL của Data chạy bằng postgres. Khi đổi schema trên volume cũ, cần migration riêng.
-3. Data cấp `cdc` quyền SELECT trên nguồn ngoài quyền REPLICATION đã có. `ingest` ghi serving. `agent_app` đọc CRM, ERP và serving, chỉ INSERT vào `erp.credit_requests` cùng quyền sequence tối thiểu. Không tạo lại role hay cho phép UPDATE/DELETE. Pipeline dùng `DATABASE_URL` của ingest, MCP data/actions dùng agent_app và Agent API dùng agent_state.
-4. MinIO dùng `http://minio:9000`, access ID `day28minio`, region `us-east-1`. Qdrant dùng `http://qdrant:6333` và header `api-key`. Chỉ LiteLLM cùng mạng `models` với vLLM. Các ứng dụng gọi alias qua `LITELLM_BASE_URL`. Mỗi ứng dụng có `LITELLM_API_KEY` riêng. Hạn mức tạo ban đầu là 1 USD cho Agent API, 0,5 USD cho Research và 0,5 USD mỗi key chỉ dùng embed của Pipeline và Knowledge.
-5. Platform khởi tạo observability, gateway, virtual key, Airflow, Connect, sau đó chạy `register-cdc` một lần riêng khỏi nhóm `--wait`. Sau khi các service sẵn sàng, chờ tối đa 15 phút cho Gold và Qdrant `docs` có điểm. Kiểm tra log CDC và Airflow nếu quá hạn. Không tự xóa volume.
-6. Agent API gọi `http://sandbox-runner:8000` với bearer `SANDBOX_TOKEN`. `POST /run` chỉ nhận trường `code` dài 1–8000 ký tự. `GET /probe` trả kernel và runtime. Chỉ chạy lab trên máy cá nhân tin cậy. Docker socket cho runner quyền lớn trên host. Container con dùng image cố định, UID 65534, mạng none, root FS chỉ đọc, bỏ capability, no-new-privileges, tmpfs noexec, 128 MiB, 0,5 CPU, 32 PID và timeout khoảng 10 giây. Mặc định `runc` trên Desktop. Chỉ chọn `runsc` khi đã cấu hình trên Linux.
-
-## Metrics và trace
-
-- Agent phát `day28_agent_chats_total{outcome}`, histogram `day28_agent_chat_seconds` và `day28_agent_tool_denied_total{tool,role}`. Các outcome thành công là `ok`, `success`, `done` hoặc `approval_required`. MCP phát `day28_mcp_tool_calls_total{tool}`, Research phát `day28_a2a_tasks_total{outcome}` và runner phát `day28_sandbox_runs_total{outcome}`.
-- Data phát `day28_pipeline_steps_total{step,outcome}` với `bronze,ok` sau mỗi lượt đọc thành công kể cả không có thay đổi, cùng các gauge `day28_pipeline_gold_version`, `day28_pipeline_published_seconds` và `day28_pipeline_cdc_delay_seconds`. Alert đo heartbeat Bronze trong cửa sổ 15 phút, có thời gian chờ khi Prometheus mới chạy. Tuổi lần publish cuối chỉ dùng hiển thị.
-- Khởi tạo series trước lần scrape đầu. Sau khi ghép cần đối chiếu [tên metric LiteLLM](https://docs.litellm.ai/docs/proxy/prometheus) với image thực tế và tạo lưu lượng để kiểm tra ít nhất 12 panel. Quy tắc availability chỉ cảnh báo từ 10 chat/giờ, p95 từ 5 chat/5 phút.
-- Langfuse khởi tạo project `day28-project` từ env. Agent tạo trace `agent-chat` mỗi lượt với `sessionId=<sub>:<thread_id>`, span CHAT và từng TOOL. Dùng loại `TOOL` hoặc tên span chứa `tool`. LiteLLM gửi trace riêng. Không đưa mật khẩu, bearer, key hay system prompt vào log và trace.
-
-## Kết quả độc lập ngày 15/12/2026
-
-Máy Windows, Docker Engine 29.4.3, Compose 5.1.3, 16 CPU, Docker có 7,36 GiB RAM. Đã chia lượt để tránh chạy vLLM đồng thời với Airflow và Langfuse. [Snapshot 14 container](../evidence/platform-20261215T075614Z.json) ghi trạng thái khi thử thêm Airflow và scheduler trên DAG trống. [Đầu ra các lệnh độc lập](../evidence/platform-independent.txt) chứa thời điểm UTC, các dòng kết quả và exit code. Không dùng hai file này để kết luận CP1–CP7 đã đạt.
-
-| Kiểm tra | Kết quả quan sát |
+| Service | Cấu hình tổng |
 |---|---|
-| Static và Compose | 14/14 test đạt. Cấu hình hợp lệ cho từng profile và toàn bộ 23 service, gồm 22 service dài hạn và một job. |
-| Core | PostgreSQL logical WAL và vector, Kafka, Connect, MinIO và Qdrant hoạt động. Tạo lại ba bucket không lỗi. Qdrant từ chối truy cập ẩn danh. Chưa có connector CDC và dữ liệu nguồn. |
-| Airflow | Migration và tạo admin chạy hai lượt. Webserver và scheduler healthy với DAG trống. |
-| Sandbox | 17/17 probe đạt trên runc, có kiểm cấu hình container con, timeout và cleanup. Chưa thử gVisor. |
-| Quan sát | `promtool` chấp nhận 7 rule. Prometheus có 3/10 UP gồm Prometheus, Qdrant, sandbox-runner. Grafana có 16 truy vấn hợp lệ, 3 có mẫu. Dừng runner làm `ScrapeDown` firing và bật lại thì hết. Langfuse web, worker, project và API trace hoạt động. |
-| Embedding | vLLM CPU trả vector 384 chiều hữu hạn khác 0 cho đầu vào 11 và 252 token. RAM tại lần đo 3,376 GiB. Chưa đo qua LiteLLM. |
-| Tích hợp nhóm | `make up` và `make test` dừng trước khi chạy nghiệp vụ vì thiếu các module ở bảng trên. `make verify` chưa đạt. Chưa có file `.llm.env`, giao dịch LLM, kiểm chứng spend, trace tool, hoặc kết quả 10 case. |
+| Pipeline | Build data/Dockerfile, pipeline:app trên 8000 |
+| MCP Data | Chung image Data, python mcp_read.py data, tài khoản data_reader chỉ đọc |
+| MCP Knowledge | Chung image Data, python mcp_read.py knowledge |
+| CDC | PUT data/connector.json, Connect nhận CDC_PASSWORD qua EnvVarConfigProvider |
+| Airflow | Platform migrate và tạo admin idempotent, scheduler tên airflow-scheduler |
+| MinIO | Image Bitnami của Platform, volume mới tại /bitnami/minio/data |
+| Embedding | vLLM CPU offline, chỉ LiteLLM cùng mạng models |
+| Metrics | Pipeline và hai MCP nhận METRICS_TOKEN tại /metrics, token này không có quyền nghiệp vụ |
 
-## Lỗi đã sửa và rủi ro còn lại
+Platform tạo DB capstone, litellm, langfuse, agent và role cho ba DB sau. SQL Data tạo cdc, ingest, agent_app, data_reader, airflow cùng DB airflow, schema, seed, publication và grants. Init chỉ chạy trên volume mới. Volume cũ cần kiểm tra schema và migration riêng.
 
-- Windows đọc file UTF-8 bằng cp1252 gây lỗi test. Đã chỉ định UTF-8 và buộc LF cho shell script. Đã sửa dependency profile để từng profile tự phân giải được.
-- Docker Hub từ chối tag MinIO cũ, Quay trả 401. Dùng `bitnamilegacy/minio:2025.7.23-debian-12-r3` đã pull và thử với volume mới. Đây là image legacy cho lab. Không dùng volume chứa dữ liệu từ image khác nếu chưa kiểm tra migration.
-- Langfuse web và worker từ chối loopback trong container dù cổng host web trả 200. Healthcheck hiện gọi tên service trong mạng Compose, worker dùng `/api/health`.
-- MiniLM có cấu hình SentenceTransformer 128 token. Bảng vị trí BERT của [revision đã ghim](https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2/tree/e8f8c211226b894fcb81acc59f3b34ba3efd5f42) có 512 vị trí. Chỉ cho phép cấu hình 512 sau kiểm tra kích thước bảng và SHA-256 trọng số. Engine cần 160 MiB shared memory, đã tăng `/dev/shm` riêng lên 512 MiB. Chưa đánh giá chất lượng truy hồi với tài liệu dài.
-- Trước khi sửa, case policy có thể khớp nhầm số trong mã tài liệu, case research so với trần cố định. Runner hiện đối chiếu nội dung tài liệu, số kèm đơn vị và trần từng phân khúc. Case injection tìm tài liệu qua Qdrant, cho phép đặt `INJECTION_DOC_ID` khi cách diễn đạt khác. Cần kiểm lại parser với câu trả lời thật, đặc biệt số viết bằng chữ và cách gọi tên phân khúc.
+Seed được sinh nếu cả bốn file tại .work/data chưa có, DATA_SEED chọn seed khi sinh mới. Nếu thiếu một phần thì dừng để kiểm tra, tránh ghi đè seed hiện có. PostgreSQL và Pipeline mount /seed chỉ đọc.
 
-Sau khi ghép, kiểm quyền ở cả API và MCP, chạy `make test` ba lượt, xem lỗi từng case và kiểm session, span tool, log secret. Chạy thử dừng và khôi phục pipeline để kiểm alert, xác minh 10/10 target, dashboard và trace LiteLLM. Nhóm còn cần hoàn thiện README, TEAM, bằng chứng CP, ảnh đã che bí mật và báo cáo theo [SUBMISSION.md](../SUBMISSION.md).
+| Service | Biến Data sử dụng |
+|---|---|
+| Pipeline | PGHOST, INGEST_DB_PASSWORD, KAFKA_BOOTSTRAP, S3_ENDPOINT, MINIO_ROOT_USER, MINIO_ROOT_PASSWORD, DOCUMENTS_FILE, PIPELINE_TOKEN |
+| MCP Data | PGHOST, DATA_READER_PASSWORD, JWT_SECRET, PIPELINE_URL, PIPELINE_TOKEN |
+| Pipeline và Knowledge | QDRANT_URL, QDRANT_API_KEY, LITELLM_URL, EMBED_API_KEY |
+| Metrics | METRICS_TOKEN |
+
+`make init-env` bổ sung secret còn thiếu, giữ nguyên giá trị hiện có. Pipeline nhận PIPELINE_LLM_KEY qua EMBED_API_KEY, Knowledge nhận KNOWLEDGE_LLM_KEY. Hai virtual key chỉ gọi alias embed. Chỉ gateway nhận master key và file provider. Grafana đọc metric Data `day28_mcp_calls_total{tool,role,outcome}`.
+
+## Kiểm tra Data tích hợp
+
+Dùng Python 3.12 và Docker Linux. Dừng stack đang giữ cổng 281xx trước khi chạy. `data-check` tạo project riêng day28-data-integration và volume riêng, kiểm Gold publication, auth metrics và 5 target UP.
+
+```sh
+make init-env
+make test-platform
+make data-check
+make data-verify
+```
+
+Để kiểm CDC khi nguồn nhàn rỗi, đặt DAY28_DATA_CHECK=1 và dừng riêng airflow-scheduler của project test. Chạy `python tests/verify_data.py --env-file .env --integrated`. Script tạo, sửa và xóa khách thử, kiểm replay, contract, Gold và serving. Bật lại scheduler sau phép đo.
+
+`python tests/verify_publish_recovery.py` tiêm lỗi sau transaction PostgreSQL, trước ghi manifest, đối chiếu version và publish lại. Phép đo cần scheduler dừng và DB lab riêng.
+
+Máy Docker 7,36 GiB cần chia lượt. Sau CDC, dừng riêng Airflow, scheduler, Connect và Kafka của project test, rồi chạy `make data-embed`. Lệnh dùng gateway thử tests/platform/embed-gateway.yaml, vLLM thật và hai virtual key. Không cần API key provider.
+
+- `python tests/verify_documents.py` kiểm thêm, xóa, replay JSON và chuyển alias Qdrant rồi phục hồi file gốc.
+- `tests/verify_read_tools.py --env-file .env --seed-dir .work/data` kiểm bảy tool và phân quyền. Khi chạy trong container có thể đặt DAY28_MCP_INTERNAL=1 trên mạng agents-net của project test.
+- `make data-stop` dừng project test, giữ volume.
+- `make data-up` dùng project nhóm vin-day28 khi đã thống nhất chạy chung.
+- compose.data.yaml phục vụ Data độc lập với project vin-day28-data-dev. Không ghép trực tiếp hai Compose bằng -f vì mount và entrypoint khác nhau. Volume cũ từ project vin-day28 được giữ nguyên, cần đối chiếu trước khi chuyển môi trường.
+
+## Giới hạn đã kiểm tra
+
+Publish PostgreSQL và manifest MinIO vẫn là hai lần ghi. Tiêm lỗi chứng minh serving có thể đi trước manifest một phiên bản. Chạy lại publish khôi phục đồng nhất. Thiết kế hiện tại chưa cung cấp snapshot nguyên tử xuyên hai hệ lưu trữ.
+
+CDC từ chối topic nhiều partition trước khi đọc. Silver xếp thứ tự theo offset trong giả định một partition. Tăng partition đòi hỏi thay đổi cách xác định thứ tự sự kiện.
+
+Qdrant chuyển alias sau khi ghi đủ snapshot rồi xóa collection cũ. Không giữ lịch sử rollback sau cleanup. Phục hồi phiên bản cũ cần chạy lại tài liệu nguồn tương ứng.
+
+## Còn chờ Agent
+
+Cần services/litellm/config.yaml của nhóm với alias llm và embed, MCP Actions, Research Agent và Agent API. Gateway của data-embed chỉ phục vụ kiểm thử. Nghiệm thu còn cần 10/10 target, ít nhất 12 panel có lưu lượng, trace tool và ba lượt acceptance.
+
+
+LiteLLM v1.111.0 yêu cầu quyền proxy admin cho metrics. Virtual key embed và key hạn chế model đều bị từ chối HTTP 401 khi scrape. Gateway thử dùng litellm_settings.require_auth_for_metrics_endpoint=false theo tài liệu LiteLLM, chỉ bỏ auth của đường metrics. API embedding vẫn cần virtual key. Agent cần áp dụng cấu hình tương ứng hoặc cung cấp endpoint metrics nội bộ riêng khi ghép gateway chính thức.
+
+
+## K?t qu? ki?m tra ng?y 15/12/2026
+
+[Evidence t?ch h?p](../evidence/data-platform-integration.json) l?u output th?c t? v? snapshot t?ng l??t. Ba test g?c Data, ba regression test t?ch h?p v? 14 test Platform ??u ??t. ?? x?c nh?n CDC replay, contract 422, s?a r?i publish, delete, b?y tool MCP v? b? l?c vai tr?. Qdrant c? 43 ? 44 ? 43 ?i?m qua th? th?m v? x?a, replay kh?ng ??i. Hai virtual key ch? th?y alias embed, embedding qua LiteLLM tr? 384 chi?u. Airflow standalone bootstrap hai l?n th?nh c?ng.
+
+L??t embedding c? 6/10 target UP v? 7 panel c? series. Airflow, Connect v? Kafka ?? ???c d?ng trong l??t n?y ?? ?? RAM. Tr??c ?? l??t CDC c? Airflow v? scheduler healthy, data-check ch?y l?i th?nh c?ng tr?n c?ng volume. Ch?a ch?y acceptance h?i tho?i do c?n ch? Agent. H?n ch? publish xuy?n PostgreSQL/MinIO ?? ???c t?i hi?n v? ph?c h?i b?ng replay, ch?a thay ??i thi?t k? giao d?ch.

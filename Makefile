@@ -32,3 +32,19 @@ platform-stop:
 .PHONY: test-embedding
 test-embedding: models
 	$(PYTHON) infra/orchestrate.py test-embedding
+
+.PHONY: data-up data-check data-stop
+data-up:
+	$(PYTHON) infra/orchestrate.py data-up
+data-check:
+	$(PYTHON) infra/orchestrate.py data-check
+data-stop:
+	$(PYTHON) infra/orchestrate.py data-stop
+
+.PHONY: data-verify
+data-verify:
+	$(PYTHON) infra/orchestrate.py data-verify
+
+.PHONY: data-embed
+data-embed:
+	$(PYTHON) infra/orchestrate.py data-embed

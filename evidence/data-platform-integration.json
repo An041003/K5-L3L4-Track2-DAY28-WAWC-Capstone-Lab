@@ -1,0 +1,379 @@
+{
+  "timestamp": "2026-12-15T13:34:34.388201+00:00",
+  "base_commit": "66448c45e8768c05e11a3a3ba2b2b666594dce07",
+  "note": "Working tree integration changes, not committed",
+  "checks": [
+    {
+      "name": "original Data tests",
+      "exit_code": 0,
+      "output": "/repo/tests/test_data.py:14: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n  from starlette.testclient import TestClient\n.StreamableHTTP session manager started\nHTTP Request: POST http://localhost:8000/mcp \"HTTP/1.1 401 Unauthorized\"\nHTTP Request: POST http://localhost:8000/mcp \"HTTP/1.1 403 Forbidden\"\nProcessing request of type ListToolsRequest\nHTTP Request: POST http://localhost:8000/mcp \"HTTP/1.1 200 OK\"\nTerminating session: None\nProcessing request of type CallToolRequest\nHTTP Request: POST http://localhost:8000/mcp \"HTTP/1.1 200 OK\"\nTerminating session: None\nProcessing request of type CallToolRequest\nHTTP Request: POST http://localhost:8000/mcp \"HTTP/1.1 200 OK\"\nTerminating session: None\nStreamableHTTP session manager shutting down\nStreamableHTTP session manager started\nProcessing request of type CallToolRequest\nHTTP Request: POST http://localhost:8000/mcp \"HTTP/1.1 200 OK\"\nTerminating session: None\nStreamableHTTP session manager shutting down\n..\n----------------------------------------------------------------------\nRan 3 tests in 0.825s\n\nOK\n"
+    },
+    {
+      "name": "integration regression tests",
+      "exit_code": 0,
+      "output": "/repo/tests/test_data_integration.py:10: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n  from starlette.testclient import TestClient\nStreamableHTTP session manager started\nHTTP Request: GET http://localhost:8000/metrics \"HTTP/1.1 401 Unauthorized\"\nHTTP Request: GET http://localhost:8000/metrics \"HTTP/1.1 200 OK\"\nHTTP Request: POST http://localhost:8000/mcp \"HTTP/1.1 401 Unauthorized\"\nStreamableHTTP session manager shutting down\nStreamableHTTP session manager started\nHTTP Request: GET http://localhost:8000/metrics \"HTTP/1.1 401 Unauthorized\"\nHTTP Request: GET http://localhost:8000/metrics \"HTTP/1.1 200 OK\"\nHTTP Request: POST http://localhost:8000/mcp \"HTTP/1.1 401 Unauthorized\"\nStreamableHTTP session manager shutting down\n.HTTP Request: GET http://testserver/metrics \"HTTP/1.1 401 Unauthorized\"\nHTTP Request: GET http://testserver/metrics \"HTTP/1.1 200 OK\"\nHTTP Request: POST http://testserver/steps/publish \"HTTP/1.1 401 Unauthorized\"\n..\n----------------------------------------------------------------------\nRan 3 tests in 0.064s\n\nOK\n"
+    },
+    {
+      "name": "Platform tests",
+      "exit_code": 0,
+      "output": "..............\n----------------------------------------------------------------------\nRan 14 tests in 0.118s\n\nOK\n"
+    },
+    {
+      "source": "data-live.txt",
+      "output": "UTC 2026-12-15T13:23:32.123630+00:00 run verify-0815efaa40f74160959244814f4e01ee\r\nConnector and task RUNNING\r\nSnapshot 200 accounts; Delta versions/rows {'bronze/cdc': {'version': 0, 'rows': 2500}, 'bronze/documents': {'version': 0, 'rows': 1}, 'silver/documents': {'version': 0, 'rows': 43}, 'silver/accounts': {'version': 0, 'rows': 200}, 'silver/orders': {'version': 0, 'rows': 2000}, 'silver/credit_requests': {'version': 0, 'rows': 300}, 'gold/account_facts': {'version': 0, 'rows': 200}, 'gold/region_summary': {'version': 0, 'rows': 8}}\r\nReplay retained Bronze rows and Gold version 0\r\nContract credit_cap -> HTTP 422; published version retained 1\r\nCorrection published 2\r\nDelete removed account from published Gold and serving; lineage ['COMPLETE', 'FAIL', 'START']\r\n"
+    },
+    {
+      "source": "publish-recovery.txt",
+      "output": "Injected manifest failure after PostgreSQL commit\r\nObserved consistency window: serving version 5, manifest version 4\r\nPASS publish replay reconciled manifest and serving after injected failure\r\n"
+    },
+    {
+      "source": "data-documents.txt",
+      "output": "PASS docs add/delete/replay 43 -> 44 -> 43; alias restored, obsolete snapshots removed\r\n"
+    },
+    {
+      "source": "data-read-tools-internal.txt",
+      "output": "5 MCP Data tools passed; account=C-1926, gold_version=6; viewer denied ERP\r\n2 MCP Knowledge tools passed; role and category filters; semantic results ['DOC-CREDIT-05', 'DOC-CREDIT-01', 'DOC-AGENT-01', 'DOC-DATA-02']\r\n"
+    },
+    {
+      "name": "standalone Airflow bootstrap twice",
+      "output": "PASS standalone Airflow bootstrap 1\r\nPASS standalone Airflow bootstrap 2\r\n"
+    }
+  ],
+  "containers": [
+    {
+      "Name": "day28-data-integration-airflow-1",
+      "Service": "airflow",
+      "State": "exited",
+      "Health": ""
+    },
+    {
+      "Name": "day28-data-integration-airflow-scheduler-1",
+      "Service": "airflow-scheduler",
+      "State": "exited",
+      "Health": ""
+    },
+    {
+      "Name": "day28-data-integration-connect-1",
+      "Service": "connect",
+      "State": "exited",
+      "Health": ""
+    },
+    {
+      "Name": "day28-data-integration-grafana-1",
+      "Service": "grafana",
+      "State": "running",
+      "Health": "healthy"
+    },
+    {
+      "Name": "day28-data-integration-kafka-1",
+      "Service": "kafka",
+      "State": "exited",
+      "Health": ""
+    },
+    {
+      "Name": "day28-data-integration-litellm-1",
+      "Service": "litellm",
+      "State": "running",
+      "Health": "healthy"
+    },
+    {
+      "Name": "day28-data-integration-mcp-data-1",
+      "Service": "mcp-data",
+      "State": "running",
+      "Health": "healthy"
+    },
+    {
+      "Name": "day28-data-integration-mcp-knowledge-1",
+      "Service": "mcp-knowledge",
+      "State": "running",
+      "Health": "healthy"
+    },
+    {
+      "Name": "day28-data-integration-minio-1",
+      "Service": "minio",
+      "State": "running",
+      "Health": "healthy"
+    },
+    {
+      "Name": "day28-data-integration-pipeline-1",
+      "Service": "pipeline",
+      "State": "running",
+      "Health": "healthy"
+    },
+    {
+      "Name": "day28-data-integration-postgres-1",
+      "Service": "postgres",
+      "State": "running",
+      "Health": "healthy"
+    },
+    {
+      "Name": "day28-data-integration-prometheus-1",
+      "Service": "prometheus",
+      "State": "running",
+      "Health": "healthy"
+    },
+    {
+      "Name": "day28-data-integration-qdrant-1",
+      "Service": "qdrant",
+      "State": "running",
+      "Health": ""
+    },
+    {
+      "Name": "day28-data-integration-vllm-embedding-1",
+      "Service": "vllm-embedding",
+      "State": "running",
+      "Health": "healthy"
+    }
+  ],
+  "targets": [
+    {
+      "job": "agent-api",
+      "health": "down"
+    },
+    {
+      "job": "litellm",
+      "health": "up"
+    },
+    {
+      "job": "mcp-actions",
+      "health": "down"
+    },
+    {
+      "job": "mcp-data",
+      "health": "up"
+    },
+    {
+      "job": "mcp-knowledge",
+      "health": "up"
+    },
+    {
+      "job": "pipeline",
+      "health": "up"
+    },
+    {
+      "job": "prometheus",
+      "health": "up"
+    },
+    {
+      "job": "qdrant",
+      "health": "up"
+    },
+    {
+      "job": "research-agent",
+      "health": "down"
+    },
+    {
+      "job": "sandbox-runner",
+      "health": "down"
+    }
+  ],
+  "grafana": [
+    {
+      "title": "Targets UP",
+      "status": "success",
+      "series": 1
+    },
+    {
+      "title": "Targets DOWN",
+      "status": "success",
+      "series": 1
+    },
+    {
+      "title": "Availability 1h",
+      "status": "success",
+      "series": 0
+    },
+    {
+      "title": "Gold version",
+      "status": "success",
+      "series": 1
+    },
+    {
+      "title": "Agent p95",
+      "status": "success",
+      "series": 0
+    },
+    {
+      "title": "LiteLLM p95",
+      "status": "success",
+      "series": 0
+    },
+    {
+      "title": "LLM spend",
+      "status": "success",
+      "series": 0
+    },
+    {
+      "title": "Prompt tokens / s",
+      "status": "success",
+      "series": 0
+    },
+    {
+      "title": "Completion tokens / s",
+      "status": "success",
+      "series": 0
+    },
+    {
+      "title": "Gold publication age (not alert)",
+      "status": "success",
+      "series": 1
+    },
+    {
+      "title": "CDC delay",
+      "status": "success",
+      "series": 1
+    },
+    {
+      "title": "Tool calls / s",
+      "status": "success",
+      "series": 7
+    },
+    {
+      "title": "Denied tools / s",
+      "status": "success",
+      "series": 0
+    },
+    {
+      "title": "Sandbox runs / s",
+      "status": "success",
+      "series": 0
+    },
+    {
+      "title": "A2A tasks / s",
+      "status": "success",
+      "series": 0
+    },
+    {
+      "title": "Pipeline step / s",
+      "status": "success",
+      "series": 4
+    }
+  ],
+  "stats": [
+    {
+      "BlockIO": "266MB / 99.8MB",
+      "CPUPerc": "1.18%",
+      "Container": "9b72e70984bd5db9bac6c388539e809dba086b50c89a1d2aed54d5f33d4beb34",
+      "ID": "9b72e70984bd",
+      "MemPerc": "25.55%",
+      "MemUsage": "130.8MiB / 512MiB",
+      "Name": "day28-data-integration-grafana-1",
+      "NetIO": "31.6MB / 1.12MB",
+      "PIDs": "21"
+    },
+    {
+      "BlockIO": "105MB / 90.1kB",
+      "CPUPerc": "0.41%",
+      "Container": "8afb0bc725b3e848911e0363736173c3d26d8560cabade66305b3611164b2efd",
+      "ID": "8afb0bc725b3",
+      "MemPerc": "52.19%",
+      "MemUsage": "1.044GiB / 2GiB",
+      "Name": "day28-data-integration-litellm-1",
+      "NetIO": "508kB / 82kB",
+      "PIDs": "29"
+    },
+    {
+      "BlockIO": "10MB / 4.67MB",
+      "CPUPerc": "7.05%",
+      "Container": "d6a1a7b84172d1b4f40a1e05d66a5a5f0a4bfcc5741508091a3f61a9cb5de25c",
+      "ID": "d6a1a7b84172",
+      "MemPerc": "14.60%",
+      "MemUsage": "56.06MiB / 384MiB",
+      "Name": "day28-data-integration-mcp-data-1",
+      "NetIO": "70.2kB / 199kB",
+      "PIDs": "1"
+    },
+    {
+      "BlockIO": "16.3MB / 0B",
+      "CPUPerc": "0.28%",
+      "Container": "30f56606feeb5fc725f1aa07e37889c9300cc7c265cb951e82baf06d45e8af2a",
+      "ID": "30f56606feeb",
+      "MemPerc": "17.54%",
+      "MemUsage": "67.36MiB / 384MiB",
+      "Name": "day28-data-integration-mcp-knowledge-1",
+      "NetIO": "54.2kB / 127kB",
+      "PIDs": "1"
+    },
+    {
+      "BlockIO": "151MB / 15.5MB",
+      "CPUPerc": "0.06%",
+      "Container": "30f45dcf1f152e1343e0a6809456ad8fc1154aafacce1ba484d873a36451e92c",
+      "ID": "30f45dcf1f15",
+      "MemPerc": "16.71%",
+      "MemUsage": "133.7MiB / 800MiB",
+      "Name": "day28-data-integration-minio-1",
+      "NetIO": "5.86MB / 25.4MB",
+      "PIDs": "21"
+    },
+    {
+      "BlockIO": "50.7MB / 0B",
+      "CPUPerc": "0.23%",
+      "Container": "a87318c83df5f332731bd6fc26532f3ecb90d23d2cd8a3890fede04c94cbe485",
+      "ID": "a87318c83df5",
+      "MemPerc": "7.46%",
+      "MemUsage": "152.8MiB / 2GiB",
+      "Name": "day28-data-integration-pipeline-1",
+      "NetIO": "5.37MB / 1.32MB",
+      "PIDs": "53"
+    },
+    {
+      "BlockIO": "72.6MB / 171MB",
+      "CPUPerc": "0.00%",
+      "Container": "788d67788fd501679c83329d6ceabc3f6d349a53f546618fe5cdc4c3520febb7",
+      "ID": "788d67788fd5",
+      "MemPerc": "7.29%",
+      "MemUsage": "74.69MiB / 1GiB",
+      "Name": "day28-data-integration-postgres-1",
+      "NetIO": "4.86MB / 5.28MB",
+      "PIDs": "10"
+    },
+    {
+      "BlockIO": "4.21MB / 32.8kB",
+      "CPUPerc": "0.34%",
+      "Container": "5458f44c5039b6b646126e5db208b8b61c8c629f09f828b787259da033ca89f9",
+      "ID": "5458f44c5039",
+      "MemPerc": "6.53%",
+      "MemUsage": "33.45MiB / 512MiB",
+      "Name": "day28-data-integration-prometheus-1",
+      "NetIO": "53.2kB / 32.3kB",
+      "PIDs": "18"
+    },
+    {
+      "BlockIO": "72.6MB / 16.8MB",
+      "CPUPerc": "0.68%",
+      "Container": "48c9502ba12119dc308d9971d30e0bbf4e30b4633af0d2e51289b8eca83e26f7",
+      "ID": "48c9502ba121",
+      "MemPerc": "10.22%",
+      "MemUsage": "104.7MiB / 1GiB",
+      "Name": "day28-data-integration-qdrant-1",
+      "NetIO": "761kB / 249kB",
+      "PIDs": "62"
+    },
+    {
+      "BlockIO": "1.23GB / 94.2MB",
+      "CPUPerc": "5.76%",
+      "Container": "13e46f91ee3dab3eb8ad1ede2f80abc9f2041e6355fc1a78ca6b695bb68209aa",
+      "ID": "13e46f91ee3d",
+      "MemPerc": "68.60%",
+      "MemUsage": "3.43GiB / 5GiB",
+      "Name": "day28-data-integration-vllm-embedding-1",
+      "NetIO": "29.5kB / 610kB",
+      "PIDs": "113"
+    }
+  ],
+  "virtual_keys": [
+    {
+      "variable": "PIPELINE_LLM_KEY",
+      "models": [
+        "embed"
+      ]
+    },
+    {
+      "variable": "KNOWLEDGE_LLM_KEY",
+      "models": [
+        "embed"
+      ]
+    }
+  ],
+  "gateway_embedding_dimensions": 384
+}

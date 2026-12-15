@@ -8,15 +8,10 @@ psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname postgres <<'SQL'
 \getenv litellm LITELLM_DB_PASSWORD
 \getenv langfuse LANGFUSE_DB_PASSWORD
 \getenv agent AGENT_DB_PASSWORD
-CREATE ROLE cdc LOGIN REPLICATION PASSWORD :'cdc';
-CREATE ROLE ingest LOGIN PASSWORD :'ingest';
-CREATE ROLE agent_app LOGIN PASSWORD :'app';
-CREATE ROLE airflow LOGIN PASSWORD :'airflow';
 CREATE ROLE litellm LOGIN PASSWORD :'litellm';
 CREATE ROLE langfuse LOGIN PASSWORD :'langfuse';
 CREATE ROLE agent_state LOGIN PASSWORD :'agent';
 CREATE DATABASE capstone;
-CREATE DATABASE airflow OWNER airflow;
 CREATE DATABASE litellm OWNER litellm;
 CREATE DATABASE langfuse OWNER langfuse;
 CREATE DATABASE agent OWNER agent_state;
@@ -28,4 +23,11 @@ shopt -s nullglob
 for f in /opt/day28-data/*.sql; do
   psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname capstone -f "$f"
 done
+if [[ "${PLATFORM_EMPTY_DB:-0}" == "1" ]]; then
+  psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname postgres <<'SQL'
+\getenv airflow AIRFLOW_DB_PASSWORD
+CREATE ROLE airflow LOGIN PASSWORD :'airflow';
+CREATE DATABASE airflow OWNER airflow;
+SQL
+fi
 shopt -u nullglob

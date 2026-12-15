@@ -22,13 +22,10 @@ ROOT = Path(__file__).resolve().parents[1]
 os.chdir(ROOT)
 PROFILES = ["core", "data", "agents", "observability"]
 MODULES = [
-    "data/cdc/register.sh",
-    "data/pipeline/Dockerfile",
+    "data/connector.json",
+    "data/Dockerfile",
     "services/litellm/config.yaml",
-] + [
-    f"services/{n}/Dockerfile"
-    for n in ("mcp-data", "mcp-knowledge", "mcp-actions", "research-agent", "agent-api")
-]
+] + [f"services/{n}/Dockerfile" for n in ("mcp-actions", "research-agent", "agent-api")]
 
 
 def sh(*args, **kw):
@@ -48,6 +45,15 @@ def dc(*args, **kw):
         if os.environ.get("DAY28_ISOLATED") == "1"
         else []
     )
+    if os.environ.get("DAY28_DATA_CHECK") == "1":
+        extra = [
+            "-p",
+            "day28-data-integration",
+            "-f",
+            "compose.yaml",
+            "-f",
+            "tests/platform/data-integration.yaml",
+        ]
     if kw.get("text"):
         kw.setdefault("encoding", "utf-8")
     return sh(
@@ -136,7 +142,7 @@ def bucket(name, env):
             ) from None
 
 
-def gateway(env):
+def gateway(env, embedding_only=False):
     p = ROOT / ".work/gateway.env"
     saved = read(p)
     auth = {"Authorization": "Bearer " + env["LITELLM_MASTER_KEY"]}
@@ -147,6 +153,8 @@ def gateway(env):
         ("PIPELINE_LLM_KEY", "pipeline", "embed", 0.5),
         ("KNOWLEDGE_LLM_KEY", "mcp-knowledge", "embed", 0.5),
     ]:
+        if embedding_only and model != "embed":
+            continue
         key = saved.get(var)
         if key:
             try:
@@ -325,6 +333,77 @@ def wait_for_publication(env):
     )
 
 
+def seed():
+    folder = ROOT / ".work/data"
+    present = [
+        (folder / f).is_file()
+        for f in ["accounts.csv", "orders.csv", "credit_requests.csv", "documents.json"]
+    ]
+    if all(present):
+        return
+    if any(present):
+        raise RuntimeError("Incomplete seed files. Check .work/data before proceeding.")
+    sh(sys.executable, "data/generate.py", "--seed", os.environ.get("DATA_SEED", "28"))
+
+
+def data_up(env):
+    seed()
+    core(env)
+    dc("build", "pipeline")
+    dc("up", "-d", "--wait", "--wait-timeout", "240", "connect")
+    dc("run", "--rm", "--no-deps", "register-cdc", capture_output=True)
+    airflow_init()
+    dc(
+        "up",
+        "-d",
+        "--wait",
+        "--wait-timeout",
+        "300",
+        "pipeline",
+        "mcp-data",
+        "mcp-knowledge",
+        "airflow",
+        "airflow-scheduler",
+        "prometheus",
+        "grafana",
+    )
+
+
+def data_verify(env):
+    wait(
+        "http://127.0.0.1:28116/publication",
+        {"Authorization": "Bearer " + env["PIPELINE_TOKEN"]},
+        seconds=240,
+    )
+    for port in (28112, 28113, 28116):
+        url = f"http://127.0.0.1:{port}/metrics"
+        try:
+            req(url)
+        except urllib.error.HTTPError as e:
+            if e.code != 401:
+                raise
+        else:
+            raise RuntimeError("Anonymous metrics access allowed")
+        with urllib.request.urlopen(
+            urllib.request.Request(
+                url, headers={"Authorization": "Bearer " + env["METRICS_TOKEN"]}
+            ),
+            timeout=10,
+        ) as r:
+            if r.status != 200:
+                raise RuntimeError("Metrics unavailable")
+    needed = {"pipeline", "mcp-data", "mcp-knowledge", "prometheus", "qdrant"}
+    for _ in range(15):
+        targets = req("http://127.0.0.1:28106/api/v1/targets")["data"]["activeTargets"]
+        up = {t["labels"]["job"] for t in targets if t["health"] == "up"}
+        if needed <= up:
+            break
+        time.sleep(2)
+    else:
+        raise RuntimeError("Missing Data scrape targets")
+    print("PASS Data publication, authenticated metrics and 5 Prometheus targets")
+
+
 def core(env):
     if os.environ.get("DAY28_ISOLATED") != "1" and not any(
         (ROOT / "data/postgres").glob("*.sql")
@@ -332,6 +411,8 @@ def core(env):
         raise RuntimeError(
             "Missing data/postgres; merge Data schema before initializing Postgres volume"
         )
+    if os.environ.get("DAY28_ISOLATED") != "1":
+        seed()
     dc(
         "up",
         "-d",
@@ -397,11 +478,18 @@ def main():
             "platform-check",
             "platform-stop",
             "test-embedding",
+            "data-up",
+            "data-verify",
+            "data-embed",
+            "data-check",
+            "data-stop",
         ],
     )
     cmd = a.parse_args().action
     if cmd == "models":
         return models()
+    if cmd in ("data-check", "data-stop", "data-verify", "data-embed"):
+        os.environ["DAY28_DATA_CHECK"] = "1"
     if cmd.startswith("platform-") or cmd == "test-embedding":
         os.environ["DAY28_ISOLATED"] = "1"
     elif os.environ.get("DAY28_ISOLATED") == "1" and cmd in ("up", "core"):
@@ -409,6 +497,37 @@ def main():
     env = init()
     if cmd == "init-env":
         return
+    if cmd in ("data-up", "data-check"):
+        data_up(env)
+        return data_verify(env)
+    if cmd == "data-embed":
+        models()
+        dc(
+            "up",
+            "-d",
+            "--no-deps",
+            "--wait",
+            "--wait-timeout",
+            "600",
+            "vllm-embedding",
+            "litellm",
+        )
+        gateway(env, embedding_only=True)
+        dc(
+            "up",
+            "-d",
+            "--no-deps",
+            "--wait",
+            "--wait-timeout",
+            "180",
+            "pipeline",
+            "mcp-knowledge",
+        )
+        return
+    if cmd == "data-verify":
+        return data_verify(env)
+    if cmd == "data-stop":
+        return dc("stop")
     if cmd == "up":
         up(env)
     elif cmd == "core":

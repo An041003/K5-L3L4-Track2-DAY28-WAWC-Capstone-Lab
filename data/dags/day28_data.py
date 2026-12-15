@@ -9,7 +9,7 @@ from airflow.operators.python import PythonOperator, ShortCircuitOperator
 
 
 def invoke(step, **context):
-    response = requests.post("http://pipeline:8000/steps/"+step,
+    response = requests.post(os.getenv("PIPELINE_URL","http://pipeline:8000")+"/steps/"+step,
                              headers={"Authorization": "Bearer "+os.environ["PIPELINE_TOKEN"]},
                              json={"airflow_run_id": context["run_id"]}, timeout=(5, 300))
     if response.status_code == 422:
