@@ -1,0 +1,17 @@
+UTC 2026-12-15T08:19:16.886292+00:00 run verify-df189272669047bb85b796d644896d8d
+Connector and task RUNNING
+Snapshot 200 accounts; Delta versions/rows {'bronze/cdc': {'version': 0, 'rows': 2500}, 'silver/accounts': {'version': 0, 'rows': 200}, 'silver/orders': {'version': 0, 'rows': 2000}, 'silver/credit_requests': {'version': 0, 'rows': 300}, 'gold/account_facts': {'version': 0, 'rows': 200}, 'gold/region_summary': {'version': 0, 'rows': 8}}
+Replay retained Bronze rows and Gold version 0
+Contract credit_cap -> HTTP 422; published version retained 1
+Correction published 2
+Delete removed account from published Gold and serving; lineage ['COMPLETE', 'FAIL', 'START']
+UTC 2026-12-15T08:23:03.038286+00:00 Airflow CDC baseline 3
+DAG manual__2026-12-15T08:23:09+00:00 bronze_to_silver=success (attempts 1), cdc_to_bronze=success (attempts 1), contract_check=failed (attempts 1), publish=upstream_failed (attempts 0), silver_to_gold=upstream_failed (attempts 0) Gold retained 3
+Repaired via Airflow, gold_version 4
+Deleted via Airflow, gold_version 5
+Seed reproducibility, UTC 2026-12-15T08:24:27.455835+00:00
+accounts.csv seed 28 twice: acf7c41979550de6f8e752cfa303ada56398cb9da8dd6c24cb5b0eaf48adfdf5; seed 29 differs
+credit_requests.csv seed 28 twice: 530f2a92ed554d43869fd7396d74725307ece1eee334a6abd27a5eb097f90c0f; seed 29 differs
+documents.json seed 28 twice: f2d4886adb9acb71c23505a74425bce962e706bb071a5cfd4ee3801f6fa79ae9; seed 29 differs
+orders.csv seed 28 twice: e6ef8a48483de8e1838a8987e0aa4cfc8c741c3e8b9d59cb4d9972da478f721f; seed 29 differs
+2026-12-15T08:27:42.446665+00:00 200 accounts reconciled: independent Silver SQL = published Gold = PostgreSQL serving, gold_version 5

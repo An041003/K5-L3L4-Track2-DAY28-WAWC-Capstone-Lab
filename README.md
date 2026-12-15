@@ -2,7 +2,7 @@
 
 Nhóm 3–6 người dựng lại **toàn bộ** một nền tảng "trợ lý dữ liệu nội bộ" chạy bằng Docker Compose trên laptop, rồi nộp **link repo công khai** lên LMS.
 
-> Repo này **không chứa code chạy được**. Chỉ có đặc tả, pseudo code, hướng dẫn, bộ test chấp nhận (mô tả) và rubric. Compose, Dockerfile, SQL, Python, YAML cấu hình: nhóm tự viết.
+> Nhánh Data đã có mã nguồn, Compose và hai MCP đọc của Người 1. Xem [hướng dẫn chạy, kiểm chứng và bàn giao](docs/NGUOI-1-DATA.md). Các phần Agent, Gateway và Platform có đặc tả bên dưới.
 
 ## Bài toán
 
