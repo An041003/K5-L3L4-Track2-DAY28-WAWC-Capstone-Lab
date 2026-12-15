@@ -443,7 +443,7 @@
       },
       "targets": [
         {
-          "expr": "sum by (tool) (rate(day28_mcp_tool_calls_total[5m]))",
+          "expr": "sum by (tool) (rate(day28_mcp_calls_total[5m]))",
           "refId": "A",
           "legendFormat": "{{tool}}",
           "datasource": {

@@ -1,5 +1,7 @@
 # Người 1 · Data Engineering
 
+> Cập nhật tích hợp ngày 15/12/2026. Xem [PLATFORM-INTEGRATION.md](PLATFORM-INTEGRATION.md) cho cấu hình tổng. Compose Data độc lập dùng project vin-day28-data-dev. Giữ nguyên volume cũ để đối chiếu trước khi chuyển môi trường.
+
 Người 1 chịu trách nhiệm từ dữ liệu nguồn đến số liệu và trích dẫn mà agent có thể đọc. Trong sơ đồ tổng thể, đó là mặt phẳng dữ liệu và hai server `mcp-data`, `mcp-knowledge`. Phân công này gom được các lỗi khó đối soát về một đầu mối, chẳng hạn doanh thu đúng số nhưng sai phiên bản, hoặc tài liệu đúng chủ đề nhưng vượt quyền.
 
 | Phần việc | Người thực hiện | Điểm bàn giao |

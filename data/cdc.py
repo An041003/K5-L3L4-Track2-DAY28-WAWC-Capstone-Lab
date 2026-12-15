@@ -51,6 +51,8 @@ def bronze(lake):
         for topic in TOPICS:
             if topic not in meta or meta[topic].error:
                 raise RuntimeError(f"CDC topic not ready: {topic}")
+            if set(meta[topic].partitions)!={0}:
+                raise RuntimeError("Expected one partition for "+topic)
             for partition in meta[topic].partitions:
                 tp = TopicPartition(topic, partition)
                 low, high = consumer.get_watermark_offsets(tp, timeout=10)

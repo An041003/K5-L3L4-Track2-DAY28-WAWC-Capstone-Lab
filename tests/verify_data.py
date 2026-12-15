@@ -12,13 +12,21 @@ from urllib.request import Request, urlopen
 
 
 class Stack:
-    def __init__(self, env_file):
+    def __init__(self, env_file, integrated=False):
         self.compose = ["docker", "compose", "--env-file", str(env_file), "-f", "compose.data.yaml"]
+        if integrated:
+            import sys
+            sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'infra'))
+            from orchestrate import dc
+            self.dc=dc
         env = dict(line.split("=", 1) for line in env_file.read_text().splitlines() if "=" in line and not line.startswith("#"))
         self.token = os.getenv("PIPELINE_TOKEN", env["PIPELINE_TOKEN"])
         self.run_id = "verify-"+uuid.uuid4().hex
 
     def sql(self, query):
+        if hasattr(self,'dc'):
+            return self.dc('exec','-T','postgres','psql','-XAtq','-v','ON_ERROR_STOP=1',
+                           '-U','postgres','-d','capstone',input=query,text=True,capture_output=True).stdout.strip()
         return subprocess.run([*self.compose, "exec", "-T", "postgres", "psql", "-XAtq", "-v", "ON_ERROR_STOP=1",
                                "-U", "postgres", "-d", "capstone"], input=query, text=True,
                               capture_output=True, check=True).stdout.strip()
@@ -142,4 +150,6 @@ def verify(stack):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--env-file", type=Path, default=Path(".work/data.env"))
-    verify(Stack(parser.parse_args().env_file))
+    parser.add_argument('--integrated',action='store_true')
+    args=parser.parse_args()
+    verify(Stack(args.env_file,args.integrated))

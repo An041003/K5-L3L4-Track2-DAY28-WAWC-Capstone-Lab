@@ -279,7 +279,7 @@ def segment_caps(content):
 def main():
     if (
         not (ROOT / "services/agent-api/Dockerfile").is_file()
-        or not (ROOT / "data/pipeline/Dockerfile").is_file()
+        or not (ROOT / "data/Dockerfile").is_file()
     ):
         raise RuntimeError(
             "Missing Data/Agent modules. Run after integration and make up."

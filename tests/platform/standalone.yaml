@@ -3,6 +3,8 @@
 name: day28-platform-check
 services:
   postgres:
+    environment:
+      PLATFORM_EMPTY_DB: "1"
     volumes:
       - empty-sql:/opt/day28-data:ro
   airflow:

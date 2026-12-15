@@ -55,7 +55,14 @@ def health():
     return {"status": "ok"}
 
 
-@app.get("/metrics", dependencies=[Depends(auth)])
+def metrics_auth(token: HTTPAuthorizationCredentials | None = Depends(HTTPBearer(auto_error=False))):
+    expected=os.environ.get('METRICS_TOKEN')
+    if expected and token and hmac.compare_digest(token.credentials.encode(),expected.encode()):
+        return
+    return auth(token)
+
+
+@app.get("/metrics", dependencies=[Depends(metrics_auth)])
 def metrics():
     return Response(generate_latest(), headers={"Content-Type": CONTENT_TYPE_LATEST})
 
