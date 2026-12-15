@@ -142,3 +142,17 @@ Kết quả ngày 16/12/2026 trên profile GPU, model đã nạp trước, một
 - Kết quả này áp dụng cho workload đã đo trên máy thử. Cold load và nhiều người dùng đồng thời phải được đo riêng, không suy rộng kết quả warm/sequential thành bảo đảm mọi tải đều dưới 20 giây.
 
 Bằng chứng nằm trong evidence/agent-latency-20261215T170613Z.json, evidence/agent-gpu-profile.json và các acceptance JSON mới ghi trong evidence/agent-local.txt.
+
+### Phạm vi chốt bàn giao ngày 16/12/2026
+
+Người 2 bàn giao LiteLLM/JWT/RBAC, Agent API với LangChain/LangGraph, MCP Actions, A2A Research, memory/HITL/idempotency và guardrails. Phần tích hợp dùng các dịch vụ Data và sandbox của nhóm; quản lý ổ đĩa Docker và nghiệm thu Compose chung thuộc Platform.
+
+Đã thử `make up` nguyên bản từ bản chụp commit `ccfcddc`, project `day28-full-20261216`, với volume mới riêng. Core và các dịch vụ quan sát khởi động được; lượt tải image vLLM bị chặn khi ổ D chứa Docker chỉ còn khoảng 17 MB. `make up` chưa hoàn tất và `make test` chung chưa chạy. Không dùng kết quả acceptance của stack phát triển để tuyên bố đạt tiêu chí 22 container từ máy trống.
+
+Dữ liệu Docker được chuyển sang `E:/DockerData/DockerDesktopWSL`; bản sao VHDX đã đối chiếu SHA-256 trước khi khởi động. Đã kiểm tra đủ 44 volume cũ, số dòng trước khi chạy lại acceptance vẫn là 200 accounts / 2000 orders / 335 credit_requests. Stack cũ `day28-agent-dev` được khôi phục đủ 20 container healthy. Volume thử nghiệm được giữ và container thử nghiệm đã dừng.
+
+Trên máy này, junction `C:/Users/hieu/AppData/Local/Docker` có lỗi sẵn. Có thể khởi động Docker bằng `E:/DockerLocal/Start-Docker.ps1`, dùng `LOCALAPPDATA=E:/DockerLocal` trong phiên PowerShell đó. Đây là cấu hình riêng của máy thử, không phải bước bắt buộc khi cài trên máy khác.
+
+Platform tiếp nhận lượt chạy `make up`/`make test` trên volume mới, kiểm tra ngân sách RAM của Compose đầy đủ (máy thử đang cấp WSL 8 GB; hướng dẫn dự án yêu cầu tối thiểu 12 GB). Người 2 giữ kết quả chức năng và hiệu năng đã đo trên stack phát triển; giới hạn warm/sequential ở trên vẫn áp dụng.
+
+Kiểm tra bàn giao sau khôi phục: `ruff` sạch, Platform 14/14, Agent/Gateway 13/13 (hai database tạm được khôi phục từ bản sao lưu rồi xóa sau test). Acceptance cuối đạt 10/10, trace 12/12, secret scan PASS, bằng chứng `evidence/acceptance-5e5f72cc147c.json`. Lượt trước đó `acceptance-3d96a39705b9.json` có chức năng 10/10 nhưng trace 0/12, được giữ lại: Langfuse bind một địa chỉ trên container có hai mạng, làm cổng host không truy cập được. Đã đặt `HOSTNAME=0.0.0.0` riêng cho `langfuse-web` trong template dev và chạy lại nguyên bộ acceptance. Không sửa Compose chung hoặc tăng ngưỡng SLO.
