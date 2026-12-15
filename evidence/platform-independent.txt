@@ -1,0 +1,42 @@
+﻿2026-12-15T08:01:18.3430833Z make platform-check
+Checking /etc/prometheus/prometheus.yml
+  SUCCESS: 1 rule files found
+ SUCCESS: /etc/prometheus/prometheus.yml is valid prometheus config file syntax
+Checking /etc/prometheus/slo.yaml
+  SUCCESS: 7 rules found
+PASS anonymous probe rejected
+PASS anonymous run rejected
+PASS caller options rejected
+PASS empty code rejected
+PASS oversized code rejected
+PASS math
+PASS runtime runc
+PASS nonroot
+PASS read-only root
+PASS no external interface
+PASS network unavailable
+PASS output capped
+PASS one temporary container
+PASS isolation flags
+PASS resource limits
+PASS timeout
+PASS cleanup
+Checking /etc/prometheus/prometheus.yml
+  SUCCESS: 1 rule files found
+ SUCCESS: /etc/prometheus/prometheus.yml is valid prometheus config file syntax
+Checking /etc/prometheus/slo.yaml
+  SUCCESS: 7 rules found
+12 services ready, Qdrant authentication and Postgres OK
+Prometheus 3/10 UP. Missing: agent-api, litellm, mcp-actions, mcp-data, mcp-knowledge, pipeline, research-agent
+Grafana 16 queries valid, 3 with current samples
+Langfuse project and authenticated trace API ready
+exit=0
+2026-12-15T08:01:42.1129295Z make platform-stop
+exit=0
+2026-12-15T08:01:46.6809596Z make test-embedding
+Embedding ready (384 dimensions, weights SHA256 verified).
+PASS input tokens=11, embedding dimensions=384, finite and nonzero
+PASS input tokens=252, embedding dimensions=384, finite and nonzero
+exit=0
+2026-12-15T08:02:32.0281530Z make platform-stop
+exit=0
