@@ -354,3 +354,25 @@ Quality review and fixes, 2026-12-15, feat/agent
 - Unit tests 11/11 (live PostgreSQL), platform 14/14, Ruff, PowerShell parser,
   Compose config and diff whitespace checks passed. No volume deletion, no
   commit/push. Cold-start/multi-client latency is not established by this run.
+
+
+2026-12-16 local · merge latest main into feat/agent
+- Merged origin/main afbaea2 (includes Platform integration 74aea10), merge
+  commit 87d361c. No textual conflicts. Kept Agent implementations and GPU profile.
+- Found a semantic conflict in orchestrate.gateway: the new embedding_only
+  startup skipped Agent keys but still entered Agent MCP grants. A new regression
+  test failed before the fix. Return after embedding-only key registration now
+  preserves the Platform's standalone embedding flow. Both gateway tests pass.
+- Removed the obsolete Path.is_file monkeypatch from the dev acceptance adapter
+  because the common acceptance runner now checks data/Dockerfile directly.
+- Rebuilt Data from the merged source and recreated pipeline, mcp-data and
+  mcp-knowledge without deleting volumes. All became healthy.
+- Tests after merge: 11 Agent tests with live Postgres, 2 gateway integration
+  regressions, 14 Platform tests, 6 Data and Data-integration tests (in the newly
+  built Data container) all passed. Ruff on Agent services and test files passed.
+- Shared compose.yaml validated with dummy interpolation values and all profiles;
+  dev Compose validated with its real env files. No secrets displayed.
+- Fresh dev acceptance: 10/10 PASS, 12/12 traces, secret scan PASS.
+  Evidence acceptance-b5743ac596fb.json. Prometheus 10/10 UP after restart test.
+- This verifies the existing dev stack rebuilt with merged Data source. It does
+  not constitute a fresh-volume make up / make test bootstrap of the shared stack.

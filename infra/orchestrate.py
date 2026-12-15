@@ -171,6 +171,9 @@ def gateway(env, embedding_only=False):
         )
         saved[var] = out["key"]
         write(p, saved)
+    if embedding_only:
+        print("Gateway embedding virtual keys ready.")
+        return
     # LiteLLM checks MCP grants independently of model access, including
     # for existing keys created before the MCP servers were registered.
     servers = {

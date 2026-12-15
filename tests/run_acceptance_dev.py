@@ -47,16 +47,6 @@ def main():
         if v and any(p in k for p in ("KEY", "TOKEN", "PASSWORD", "SECRET", "SALT"))
     ]
 
-    orig_is_file = Path.is_file
-
-    def dev_is_file(self):
-        # Data stack builds pipeline from data/Dockerfile rather than data/pipeline/Dockerfile.
-        if self == ROOT / "data/pipeline/Dockerfile":
-            return (ROOT / "data/Dockerfile").is_file()
-        return orig_is_file(self)
-
-    Path.is_file = dev_is_file
-
     def dc(*args, **kwargs):
         if kwargs.get("text"):
             kwargs.setdefault("encoding", "utf-8")
