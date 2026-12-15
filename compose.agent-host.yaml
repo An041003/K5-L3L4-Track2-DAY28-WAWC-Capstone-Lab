@@ -1,0 +1,23 @@
+# Optional Windows development override. Start the gateway on the host.
+services:
+  postgres:
+    ports: ["127.0.0.1:25432:5432"]
+  litellm:
+    profiles: [container-gateway]
+  agent-api:
+    environment:
+      MCP_URL: http://host.docker.internal:28108/mcp
+      LITELLM_BASE_URL: http://host.docker.internal:28108/v1
+      LLM_REASONING_EFFORT: ${LLM_REASONING_EFFORT:-low}
+  research-agent:
+    environment:
+      LITELLM_BASE_URL: http://host.docker.internal:28108/v1
+      LLM_REASONING_EFFORT: ${LLM_REASONING_EFFORT:-low}
+  mcp-knowledge:
+    environment:
+      LITELLM_URL: http://host.docker.internal:28108
+  pipeline:
+    environment:
+      LITELLM_URL: http://host.docker.internal:28108
+  vllm-embedding:
+    ports: ["127.0.0.1:28109:8000"]

@@ -1,0 +1,6 @@
+litellm[proxy]==1.111.0
+prisma==0.11.0
+prometheus-client==0.26.0
+psutil==7.2.2
+opentelemetry-sdk==1.38.0
+opentelemetry-exporter-otlp==1.38.0

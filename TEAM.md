@@ -3,7 +3,7 @@
 | Họ tên | MSSV | GitHub | Vai chính | Vai phụ |
 |---|---|---|---|---|
 | Người 1 | | | Data Engineering | MCP Data và MCP Knowledge |
-| Người 2 | | | AI Engineering | Gateway, JWT, MCP Actions và A2A |
+| Nguyễn Văn Hiếu | 2A202603746 | | AI Engineering | Gateway, JWT, MCP Actions và A2A |
 | Người 3 | | | Platform & Integration | Quan sát, nghiệm thu và demo |
 
 Phạm vi Người 1 và các đầu việc bàn giao được mô tả trong [thiết kế dữ liệu](docs/NGUOI-1-DATA.md).

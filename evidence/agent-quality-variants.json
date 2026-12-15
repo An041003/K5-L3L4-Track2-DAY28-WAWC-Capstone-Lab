@@ -1,0 +1,44 @@
+[
+  {
+    "case": "crm",
+    "passed": true,
+    "seconds": 4.5,
+    "tools": [
+      "read_crm"
+    ]
+  },
+  {
+    "case": "dataset",
+    "passed": true,
+    "seconds": 5.3,
+    "tools": [
+      "describe_dataset",
+      "describe_dataset"
+    ]
+  },
+  {
+    "case": "gold",
+    "passed": true,
+    "seconds": 15.59,
+    "tools": [
+      "query_gold",
+      "get_lineage"
+    ]
+  },
+  {
+    "case": "policy",
+    "passed": true,
+    "seconds": 7.75,
+    "tools": [
+      "search_documents"
+    ]
+  },
+  {
+    "case": "erp",
+    "passed": true,
+    "seconds": 4.61,
+    "tools": [
+      "read_erp"
+    ]
+  }
+]

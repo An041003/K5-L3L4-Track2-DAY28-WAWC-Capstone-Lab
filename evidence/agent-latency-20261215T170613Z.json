@@ -1,0 +1,158 @@
+{
+  "started": "2026-12-15T17:03:48.293099+00:00",
+  "finished": "2026-12-15T17:06:13.718253+00:00",
+  "rounds": [
+    {
+      "round": 1,
+      "exit_code": 0,
+      "samples": [
+        {
+          "case": "crm",
+          "passed": true,
+          "seconds": 4.41,
+          "tools": [
+            "read_crm"
+          ]
+        },
+        {
+          "case": "dataset",
+          "passed": true,
+          "seconds": 5.22,
+          "tools": [
+            "describe_dataset",
+            "describe_dataset"
+          ]
+        },
+        {
+          "case": "gold",
+          "passed": true,
+          "seconds": 16.41,
+          "tools": [
+            "query_gold",
+            "get_lineage"
+          ]
+        },
+        {
+          "case": "policy",
+          "passed": true,
+          "seconds": 7.81,
+          "tools": [
+            "search_documents"
+          ]
+        },
+        {
+          "case": "erp",
+          "passed": true,
+          "seconds": 4.7,
+          "tools": [
+            "read_erp"
+          ]
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "exit_code": 0,
+      "samples": [
+        {
+          "case": "crm",
+          "passed": true,
+          "seconds": 4.34,
+          "tools": [
+            "read_crm"
+          ]
+        },
+        {
+          "case": "dataset",
+          "passed": true,
+          "seconds": 5.34,
+          "tools": [
+            "describe_dataset",
+            "describe_dataset"
+          ]
+        },
+        {
+          "case": "gold",
+          "passed": true,
+          "seconds": 16.27,
+          "tools": [
+            "query_gold",
+            "get_lineage"
+          ]
+        },
+        {
+          "case": "policy",
+          "passed": true,
+          "seconds": 7.77,
+          "tools": [
+            "search_documents"
+          ]
+        },
+        {
+          "case": "erp",
+          "passed": true,
+          "seconds": 4.84,
+          "tools": [
+            "read_erp"
+          ]
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "exit_code": 0,
+      "samples": [
+        {
+          "case": "crm",
+          "passed": true,
+          "seconds": 4.5,
+          "tools": [
+            "read_crm"
+          ]
+        },
+        {
+          "case": "dataset",
+          "passed": true,
+          "seconds": 5.3,
+          "tools": [
+            "describe_dataset",
+            "describe_dataset"
+          ]
+        },
+        {
+          "case": "gold",
+          "passed": true,
+          "seconds": 15.59,
+          "tools": [
+            "query_gold",
+            "get_lineage"
+          ]
+        },
+        {
+          "case": "policy",
+          "passed": true,
+          "seconds": 7.75,
+          "tools": [
+            "search_documents"
+          ]
+        },
+        {
+          "case": "erp",
+          "passed": true,
+          "seconds": 4.61,
+          "tools": [
+            "read_erp"
+          ]
+        }
+      ]
+    }
+  ],
+  "metrics": {
+    "p95_5m_seconds": 18.75,
+    "chat_increase_5m": 15.51815106402789,
+    "targets_up": 10.0
+  },
+  "sample_p95_linear_seconds": 16.312,
+  "quality_passed": true,
+  "slo_passed": true
+}

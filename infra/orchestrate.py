@@ -163,6 +163,25 @@ def gateway(env):
         )
         saved[var] = out["key"]
         write(p, saved)
+    # LiteLLM checks MCP grants independently of model access, including
+    # for existing keys created before the MCP servers were registered.
+    servers = {
+        item["server_name"]: item["server_id"]
+        for item in req(url + "/v1/mcp/server", headers=auth)
+    }
+    req(
+        url + "/key/update",
+        "POST",
+        {
+            "key": saved["AGENT_LLM_KEY"],
+            "object_permission": {
+                "mcp_servers": [
+                    servers[name] for name in ("data", "knowledge", "actions")
+                ]
+            },
+        },
+        auth,
+    )
     print("Gateway virtual keys ready.")
 
 
