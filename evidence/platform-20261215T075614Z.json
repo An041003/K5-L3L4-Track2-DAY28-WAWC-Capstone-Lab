@@ -1,0 +1,343 @@
+{
+  "timestamp": "2026-12-15T07:56:14.572981+00:00",
+  "containers": [
+    {
+      "Name": "day28-platform-check-airflow-1",
+      "Service": "airflow",
+      "State": "running",
+      "Health": "healthy",
+      "ExitCode": 0
+    },
+    {
+      "Name": "day28-platform-check-airflow-scheduler-1",
+      "Service": "airflow-scheduler",
+      "State": "running",
+      "Health": "healthy",
+      "ExitCode": 0
+    },
+    {
+      "Name": "day28-platform-check-clickhouse-1",
+      "Service": "clickhouse",
+      "State": "running",
+      "Health": "healthy",
+      "ExitCode": 0
+    },
+    {
+      "Name": "day28-platform-check-connect-1",
+      "Service": "connect",
+      "State": "running",
+      "Health": "healthy",
+      "ExitCode": 0
+    },
+    {
+      "Name": "day28-platform-check-grafana-1",
+      "Service": "grafana",
+      "State": "running",
+      "Health": "healthy",
+      "ExitCode": 0
+    },
+    {
+      "Name": "day28-platform-check-kafka-1",
+      "Service": "kafka",
+      "State": "running",
+      "Health": "healthy",
+      "ExitCode": 0
+    },
+    {
+      "Name": "day28-platform-check-langfuse-web-1",
+      "Service": "langfuse-web",
+      "State": "running",
+      "Health": "healthy",
+      "ExitCode": 0
+    },
+    {
+      "Name": "day28-platform-check-langfuse-worker-1",
+      "Service": "langfuse-worker",
+      "State": "running",
+      "Health": "healthy",
+      "ExitCode": 0
+    },
+    {
+      "Name": "day28-platform-check-minio-1",
+      "Service": "minio",
+      "State": "running",
+      "Health": "healthy",
+      "ExitCode": 0
+    },
+    {
+      "Name": "day28-platform-check-postgres-1",
+      "Service": "postgres",
+      "State": "running",
+      "Health": "healthy",
+      "ExitCode": 0
+    },
+    {
+      "Name": "day28-platform-check-prometheus-1",
+      "Service": "prometheus",
+      "State": "running",
+      "Health": "healthy",
+      "ExitCode": 0
+    },
+    {
+      "Name": "day28-platform-check-qdrant-1",
+      "Service": "qdrant",
+      "State": "running",
+      "Health": "",
+      "ExitCode": 0
+    },
+    {
+      "Name": "day28-platform-check-redis-1",
+      "Service": "redis",
+      "State": "running",
+      "Health": "healthy",
+      "ExitCode": 0
+    },
+    {
+      "Name": "day28-platform-check-sandbox-runner-1",
+      "Service": "sandbox-runner",
+      "State": "running",
+      "Health": "healthy",
+      "ExitCode": 0
+    }
+  ],
+  "docker_stats": [
+    {
+      "BlockIO": "94.3MB / 181MB",
+      "CPUPerc": "0.23%",
+      "Container": "26ba235469c1eb0ec563f7699a352fb2bc3e2342d2fcfceeb9e68484cd4c7f5e",
+      "ID": "26ba235469c1",
+      "MemPerc": "54.15%",
+      "MemUsage": "974.8MiB / 1.758GiB",
+      "Name": "day28-platform-check-airflow-1",
+      "NetIO": "873kB / 559kB",
+      "PIDs": "9"
+    },
+    {
+      "BlockIO": "16.3MB / 81.6MB",
+      "CPUPerc": "1.27%",
+      "Container": "7d3ea57ca2965711e22eb822b83907cbdf7f67505110fea88b66070a808a1ce5",
+      "ID": "7d3ea57ca296",
+      "MemPerc": "25.56%",
+      "MemUsage": "460.1MiB / 1.758GiB",
+      "Name": "day28-platform-check-airflow-scheduler-1",
+      "NetIO": "1.05MB / 1.19MB",
+      "PIDs": "18"
+    },
+    {
+      "BlockIO": "36.7MB / 162MB",
+      "CPUPerc": "2.56%",
+      "Container": "596a93e2a37a2428e5a9c7b4718d6117f2d6b61c11e59e6b6590e11cbc87d3c0",
+      "ID": "596a93e2a37a",
+      "MemPerc": "30.72%",
+      "MemUsage": "460.8MiB / 1.465GiB",
+      "Name": "day28-platform-check-clickhouse-1",
+      "NetIO": "101kB / 48.5kB",
+      "PIDs": "696"
+    },
+    {
+      "BlockIO": "161MB / 68.5MB",
+      "CPUPerc": "1.06%",
+      "Container": "19bfb446b02ddb1a99190efa1e239b58daa9064da4e336124fac0627f9403d34",
+      "ID": "19bfb446b02d",
+      "MemPerc": "35.55%",
+      "MemUsage": "462.2MiB / 1.27GiB",
+      "Name": "day28-platform-check-connect-1",
+      "NetIO": "447kB / 384kB",
+      "PIDs": "56"
+    },
+    {
+      "BlockIO": "277MB / 102MB",
+      "CPUPerc": "0.24%",
+      "Container": "6893f0e027ba9cf74e69e26b1d137e73f1bd5ca19d54746f079be327e7a29d63",
+      "ID": "6893f0e027ba",
+      "MemPerc": "20.67%",
+      "MemUsage": "105.8MiB / 512MiB",
+      "Name": "day28-platform-check-grafana-1",
+      "NetIO": "36.7MB / 1.53MB",
+      "PIDs": "22"
+    },
+    {
+      "BlockIO": "137MB / 45.8MB",
+      "CPUPerc": "1.43%",
+      "Container": "892bdcfddfa1d65a6fd016791362fa0745bd053a5d6ca62efc82508601a96ad3",
+      "ID": "892bdcfddfa1",
+      "MemPerc": "31.09%",
+      "MemUsage": "373MiB / 1.172GiB",
+      "Name": "day28-platform-check-kafka-1",
+      "NetIO": "386kB / 445kB",
+      "PIDs": "92"
+    },
+    {
+      "BlockIO": "56.6MB / 33.6MB",
+      "CPUPerc": "0.68%",
+      "Container": "2e10ef62c6f285934abe8d069360a10e39ebfee5a643024239133022e20248ce",
+      "ID": "2e10ef62c6f2",
+      "MemPerc": "43.43%",
+      "MemUsage": "889.4MiB / 2GiB",
+      "Name": "day28-platform-check-langfuse-web-1",
+      "NetIO": "161kB / 58.1kB",
+      "PIDs": "29"
+    },
+    {
+      "BlockIO": "57.6MB / 0B",
+      "CPUPerc": "0.42%",
+      "Container": "7749502901c84733cf8c5bf8817dcb9ebfa0769eb361cde50b9dfde9a15b91e4",
+      "ID": "7749502901c8",
+      "MemPerc": "23.55%",
+      "MemUsage": "353.3MiB / 1.465GiB",
+      "Name": "day28-platform-check-langfuse-worker-1",
+      "NetIO": "2.28MB / 5.59MB",
+      "PIDs": "29"
+    },
+    {
+      "BlockIO": "37.2MB / 11.9MB",
+      "CPUPerc": "0.00%",
+      "Container": "fd38a6c9325b371312e90a9e17606f2f8e9d2b13111489198966b246282550a2",
+      "ID": "fd38a6c9325b",
+      "MemPerc": "11.13%",
+      "MemUsage": "89.05MiB / 800MiB",
+      "Name": "day28-platform-check-minio-1",
+      "NetIO": "16.8kB / 9.4kB",
+      "PIDs": "21"
+    },
+    {
+      "BlockIO": "66.4MB / 178MB",
+      "CPUPerc": "0.52%",
+      "Container": "4947eaae69243b23fced6049d0fe1a6b0cabedd48479755b0b7d694319ee7a71",
+      "ID": "4947eaae6924",
+      "MemPerc": "8.50%",
+      "MemUsage": "87.08MiB / 1GiB",
+      "Name": "day28-platform-check-postgres-1",
+      "NetIO": "5.43MB / 4.08MB",
+      "PIDs": "18"
+    },
+    {
+      "BlockIO": "146MB / 1.29MB",
+      "CPUPerc": "0.11%",
+      "Container": "32cfbc5e5bbae3f8547da3fd373f76979791920c6cfe4a26eecc2a7bf3d0e8fa",
+      "ID": "32cfbc5e5bba",
+      "MemPerc": "16.06%",
+      "MemUsage": "82.25MiB / 512MiB",
+      "Name": "day28-platform-check-prometheus-1",
+      "NetIO": "204kB / 157kB",
+      "PIDs": "22"
+    },
+    {
+      "BlockIO": "42.8MB / 14.7MB",
+      "CPUPerc": "0.15%",
+      "Container": "2d99da99ab8266b66f6cdd9fa5a1cbc3723763c1aa659ff79d4c7eee6daeebac",
+      "ID": "2d99da99ab82",
+      "MemPerc": "6.82%",
+      "MemUsage": "69.86MiB / 1GiB",
+      "Name": "day28-platform-check-qdrant-1",
+      "NetIO": "59.3kB / 86.7kB",
+      "PIDs": "60"
+    },
+    {
+      "BlockIO": "11.7MB / 12.3kB",
+      "CPUPerc": "0.27%",
+      "Container": "ac6fdbd84ceefd8346ca3b7144fe20b54a292cb1b2acc3a835acbda93c32fc1a",
+      "ID": "ac6fdbd84cee",
+      "MemPerc": "4.02%",
+      "MemUsage": "10.28MiB / 256MiB",
+      "Name": "day28-platform-check-redis-1",
+      "NetIO": "7.17MB / 3.62MB",
+      "PIDs": "5"
+    },
+    {
+      "BlockIO": "33.2MB / 0B",
+      "CPUPerc": "0.16%",
+      "Container": "5ff783ca4faa44945737b4a9d4980c9b77c6bb26da5e96835c2dc830f2d86120",
+      "ID": "5ff783ca4faa",
+      "MemPerc": "15.58%",
+      "MemUsage": "59.82MiB / 384MiB",
+      "Name": "day28-platform-check-sandbox-runner-1",
+      "NetIO": "5.62kB / 18kB",
+      "PIDs": "3"
+    }
+  ],
+  "targets": [
+    {
+      "job": "agent-api",
+      "health": "down"
+    },
+    {
+      "job": "litellm",
+      "health": "down"
+    },
+    {
+      "job": "mcp-actions",
+      "health": "down"
+    },
+    {
+      "job": "mcp-data",
+      "health": "down"
+    },
+    {
+      "job": "mcp-knowledge",
+      "health": "down"
+    },
+    {
+      "job": "pipeline",
+      "health": "down"
+    },
+    {
+      "job": "prometheus",
+      "health": "up"
+    },
+    {
+      "job": "qdrant",
+      "health": "up"
+    },
+    {
+      "job": "research-agent",
+      "health": "down"
+    },
+    {
+      "job": "sandbox-runner",
+      "health": "up"
+    }
+  ],
+  "rules": [
+    {
+      "name": "day28-slo",
+      "rules": [
+        {
+          "name": "day28:availability_1h",
+          "health": "ok",
+          "state": null
+        },
+        {
+          "name": "day28:latency_p95_5m",
+          "health": "ok",
+          "state": null
+        },
+        {
+          "name": "AgentAvailabilityLow",
+          "health": "ok",
+          "state": "inactive"
+        },
+        {
+          "name": "AgentLatencyHigh",
+          "health": "ok",
+          "state": "inactive"
+        },
+        {
+          "name": "PipelineStalled",
+          "health": "ok",
+          "state": "firing"
+        },
+        {
+          "name": "PipelineErrors",
+          "health": "ok",
+          "state": "inactive"
+        },
+        {
+          "name": "ScrapeDown",
+          "health": "ok",
+          "state": "firing"
+        }
+      ]
+    }
+  ]
+}
