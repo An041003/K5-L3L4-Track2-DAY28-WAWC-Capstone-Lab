@@ -1,0 +1,14 @@
+model_list:
+  - model_name: embed
+    litellm_params:
+      model: openai/embed
+      api_base: http://embedding-test:8080/v1
+      api_key: os.environ/DATA_DEMO_KEY
+    model_info:
+      mode: embedding
+      input_cost_per_token: 0
+      output_cost_per_token: 0
+general_settings:
+  master_key: os.environ/DATA_DEMO_KEY
+litellm_settings:
+  turn_off_message_logging: true

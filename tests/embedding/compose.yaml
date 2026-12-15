@@ -1,0 +1,23 @@
+# Test fixture for the data slice. Merge after compose.data.yaml; omit when using the team gateway.
+services:
+  embedding-test:
+    image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.8
+    command: [--model-id, /model, --pooling, mean, --port, "8080", --max-client-batch-size, "16"]
+    volumes: [./.work/minilm:/model:ro]
+    environment:
+      HF_HUB_OFFLINE: "1"
+      RAYON_NUM_THREADS: "2"
+      OMP_NUM_THREADS: "2"
+    mem_limit: 3g
+    networks: [test-models]
+  litellm:
+    image: ghcr.io/berriai/litellm:v1.111.0
+    command: [--config, /test-config.yaml, --port, "4000"]
+    environment:
+      DATA_DEMO_KEY: ${EMBED_API_KEY:?set the isolated test gateway key}
+      LITELLM_TELEMETRY: "False"
+    volumes: [./tests/embedding/litellm.yaml:/test-config.yaml:ro]
+    mem_limit: 1800m
+    networks: [core-net, test-models]
+networks:
+  test-models: {internal: true}

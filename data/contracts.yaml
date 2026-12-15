@@ -1,0 +1,33 @@
+name: day28-silver
+version: 1
+# Mỗi truy vấn trả về số dòng vi phạm.
+cdc:
+  accounts_present: SELECT CAST(count(*) = 0 AS INTEGER) FROM accounts
+  accounts_unique: SELECT count(*) - count(DISTINCT id) FROM accounts
+  accounts_id: SELECT count(*) FROM accounts WHERE NOT regexp_full_match(id,'C-[0-9]+')
+  accounts_name: SELECT count(*) FROM accounts WHERE trim(coalesce(display_name,'')) = ''
+  accounts_region: SELECT count(*) FROM accounts WHERE trim(coalesce(region,'')) = ''
+  accounts_status: SELECT count(*) FROM accounts WHERE coalesce(status,'') NOT IN ('active','paused','pending')
+  accounts_segment: SELECT count(*) FROM accounts WHERE coalesce(segment,'') NOT IN ('sme','mid','enterprise')
+  credit_nonnegative: SELECT count(*) FROM accounts WHERE credit_vnd IS NULL OR credit_vnd < 0
+  credit_cap: SELECT count(*) FROM accounts WHERE credit_vnd > CASE segment WHEN 'sme' THEN 400000000 WHEN 'mid' THEN 2000000000 WHEN 'enterprise' THEN 10000000000 END
+  orders_present: SELECT CAST(count(*) = 0 AS INTEGER) FROM orders
+  orders_unique: SELECT count(*) - count(DISTINCT id) FROM orders
+  orders_status: SELECT count(*) FROM orders WHERE coalesce(status,'') NOT IN ('draft','confirmed','paid')
+  orders_amount: SELECT count(*) FROM orders WHERE amount_vnd IS NULL OR amount_vnd < 0
+  orders_account: SELECT count(*) FROM orders o ANTI JOIN accounts a ON a.id = o.account_id
+  requests_present: SELECT CAST(count(*) = 0 AS INTEGER) FROM credit_requests
+  requests_unique: SELECT count(*) - count(DISTINCT id) FROM credit_requests
+  requests_amount: SELECT count(*) FROM credit_requests WHERE requested_vnd IS NULL OR requested_vnd <= 0
+  requests_reason: SELECT count(*) FROM credit_requests WHERE trim(coalesce(reason,'')) = ''
+  requests_key: SELECT count(*) - count(DISTINCT nullif(trim(idempotency_key),'')) FROM credit_requests
+  requests_account: SELECT count(*) FROM credit_requests r ANTI JOIN accounts a ON a.id = r.account_id
+  requests_status: SELECT count(*) FROM credit_requests WHERE coalesce(status,'') NOT IN ('submitted','approved','rejected')
+documents:
+  documents_present: SELECT CAST(count(*) = 0 AS INTEGER) FROM documents
+  documents_unique: SELECT count(*) - count(DISTINCT id) FROM documents
+  documents_id: SELECT count(*) FROM documents WHERE NOT regexp_full_match(coalesce(id,''),'DOC-[A-Z]+-[0-9]{2,}')
+  documents_title: SELECT count(*) FROM documents WHERE trim(coalesce(title,'')) = ''
+  documents_content: SELECT count(*) FROM documents WHERE trim(coalesce(content,'')) = ''
+  documents_role: SELECT count(*) FROM documents WHERE coalesce(min_role,'') NOT IN ('viewer','analyst','admin')
+  documents_category: SELECT count(*) FROM documents WHERE coalesce(category,'') NOT IN ('credit','order','data','ops','privacy','agent','vendor')

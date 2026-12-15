@@ -1,0 +1,11 @@
+UTC 2026-12-15T08:34:07.408068+00:00 LiteLLM alias embed produced 384 dimensions
+Airflow policy_index verify-docs-bced2934aebe46e9941efc72124ceac9 success
+5 MCP Data tools passed; account=C-1926, gold_version=5; viewer denied ERP
+2 MCP Knowledge tools passed; role and category filters; semantic results ['DOC-CREDIT-05', 'DOC-CREDIT-01', 'DOC-AGENT-01', 'DOC-DATA-02']
+2026-12-15T08:34:44.771783+00:00 Qdrant counts 43 -> 44 -> 43 after addition and deletion; same JSON replay skipped
+Qdrant docs points: 43 vectors: {'size': 384, 'distance': 'Cosine'} payload indexes: ['category', 'doc_id', 'min_role']
+docs_bronze|success|1
+docs_silver|success|1
+docs_contract|success|1
+docs_embed|success|1
+Inference backend: Text Embeddings Inference cpu-1.8, paraphrase-multilingual-MiniLM-L12-v2, through LiteLLM v1.111.0.
