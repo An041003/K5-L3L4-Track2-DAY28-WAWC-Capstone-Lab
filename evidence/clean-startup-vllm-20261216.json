@@ -1,0 +1,384 @@
+{
+  "checkout": {
+    "commit": "f6e33e5e8a51c072db9f568f9f314e67db6cbe7e",
+    "drive": "F:",
+    "project": "day28-clean-f6e33e5-r2",
+    "new_clone": true,
+    "tracked_status_at_start": "clean",
+    "compose_override": false,
+    "low_memory_profile": false,
+    "prior_project_volumes": 0,
+    "images_and_embedding_weights": "Existing Docker cache and model weights reused. make up verified the weights SHA-256.",
+    "chat_provider": "Local Ollama qwen3:4b-instruct-2507-q4_K_M via the private WSL bridge"
+  },
+  "initial_attempt_on_separate_clean_clone": {
+    "project": "day28-clean-f6e33e5",
+    "utc": [
+      "UTC start: 2026-12-16T15:11:00Z",
+      "UTC end: 2026-12-16T15:16:50Z"
+    ],
+    "exit_code": 2,
+    "stage": "make up, Docker BuildKit pip install for Data",
+    "error": "Temporary failure in name resolution for PyPI",
+    "retry_change": "Temporarily set the lab WSL resolver to 1.1.1.1, then reran in a new clone with new volumes.",
+    "original_resolver_restored": true
+  },
+  "command": "make up && make test",
+  "exit_code": 0,
+  "selected_output": [
+    "Commit f6e33e5e8a51c072db9f568f9f314e67db6cbe7e",
+    "Project day28-clean-f6e33e5-r2",
+    "Prior project volumes: 0",
+    "Compose override: absent",
+    "WSL DNS: temporary resolver 1.1.1.1",
+    "UTC start: 2026-12-16T15:17:48Z",
+    "python3 infra/orchestrate.py up",
+    "Local secrets initialized; no values displayed.",
+    "Embedding ready (384 dimensions, weights SHA256 verified).",
+    "python3 tests/acceptance_runner.py",
+    "Trace sessions verified: 12/12",
+    "Agent log secret scan: PASS",
+    "10/10 PASS; evidence: acceptance-7dd1e420208c.json",
+    "make up && make test exit code: 0",
+    "UTC end: 2026-12-16T15:25:12Z"
+  ],
+  "data_dockerfile_packages_from_pypi": {
+    "boto3": "1.45.1",
+    "botocore": "1.45.1",
+    "deltalake": "0.25.5",
+    "duckdb": "1.3.2",
+    "pyarrow": "20.0.0"
+  },
+  "acceptance_file": "acceptance-7dd1e420208c.json",
+  "repeat_make_up_exit_code": 0,
+  "verify_exit_code": 0,
+  "selected_verify_output": [
+    "22 services ready, Qdrant authentication and Postgres OK",
+    "Prometheus 10/10 UP. Missing: none",
+    "Grafana 16 queries valid, 16 with current samples",
+    "Langfuse project and authenticated trace API ready"
+  ],
+  "platform_file": "platform-20261216T152732Z.json",
+  "before_repeat": {
+    "utc": "2026-12-16T15:26:31.229522+00:00",
+    "compose_project": "day28-clean-f6e33e5-r2",
+    "services": {
+      "agent-api": {
+        "health": "healthy",
+        "memory_limit_bytes": 536870912,
+        "published_host_ports": [
+          "127.0.0.1:28101"
+        ]
+      },
+      "airflow": {
+        "health": "healthy",
+        "memory_limit_bytes": 1887436800,
+        "published_host_ports": [
+          "127.0.0.1:28102"
+        ]
+      },
+      "airflow-scheduler": {
+        "health": "healthy",
+        "memory_limit_bytes": 1887436800,
+        "published_host_ports": []
+      },
+      "clickhouse": {
+        "health": "healthy",
+        "memory_limit_bytes": 1572864000,
+        "published_host_ports": []
+      },
+      "connect": {
+        "health": "healthy",
+        "memory_limit_bytes": 1363148800,
+        "published_host_ports": [
+          "127.0.0.1:28115"
+        ]
+      },
+      "grafana": {
+        "health": "healthy",
+        "memory_limit_bytes": 536870912,
+        "published_host_ports": [
+          "127.0.0.1:28105"
+        ]
+      },
+      "kafka": {
+        "health": "healthy",
+        "memory_limit_bytes": 1258291200,
+        "published_host_ports": []
+      },
+      "langfuse-web": {
+        "health": "healthy",
+        "memory_limit_bytes": 2147483648,
+        "published_host_ports": [
+          "127.0.0.1:28109"
+        ]
+      },
+      "langfuse-worker": {
+        "health": "healthy",
+        "memory_limit_bytes": 1572864000,
+        "published_host_ports": []
+      },
+      "litellm": {
+        "health": "healthy",
+        "memory_limit_bytes": 2147483648,
+        "published_host_ports": [
+          "127.0.0.1:28108"
+        ]
+      },
+      "mcp-actions": {
+        "health": "healthy",
+        "memory_limit_bytes": 402653184,
+        "published_host_ports": [
+          "127.0.0.1:28114"
+        ]
+      },
+      "mcp-data": {
+        "health": "healthy",
+        "memory_limit_bytes": 402653184,
+        "published_host_ports": [
+          "127.0.0.1:28112"
+        ]
+      },
+      "mcp-knowledge": {
+        "health": "healthy",
+        "memory_limit_bytes": 402653184,
+        "published_host_ports": [
+          "127.0.0.1:28113"
+        ]
+      },
+      "minio": {
+        "health": "healthy",
+        "memory_limit_bytes": 838860800,
+        "published_host_ports": [
+          "127.0.0.1:28103",
+          "127.0.0.1:28104"
+        ]
+      },
+      "pipeline": {
+        "health": "healthy",
+        "memory_limit_bytes": 2147483648,
+        "published_host_ports": [
+          "127.0.0.1:28116"
+        ]
+      },
+      "postgres": {
+        "health": "healthy",
+        "memory_limit_bytes": 1073741824,
+        "published_host_ports": []
+      },
+      "prometheus": {
+        "health": "healthy",
+        "memory_limit_bytes": 536870912,
+        "published_host_ports": [
+          "127.0.0.1:28106"
+        ]
+      },
+      "qdrant": {
+        "health": null,
+        "memory_limit_bytes": 1073741824,
+        "published_host_ports": [
+          "127.0.0.1:28107"
+        ]
+      },
+      "redis": {
+        "health": "healthy",
+        "memory_limit_bytes": 268435456,
+        "published_host_ports": []
+      },
+      "research-agent": {
+        "health": "healthy",
+        "memory_limit_bytes": 402653184,
+        "published_host_ports": [
+          "127.0.0.1:28111"
+        ]
+      },
+      "sandbox-runner": {
+        "health": "healthy",
+        "memory_limit_bytes": 402653184,
+        "published_host_ports": []
+      },
+      "vllm-embedding": {
+        "health": "healthy",
+        "memory_limit_bytes": 5368709120,
+        "published_host_ports": []
+      }
+    },
+    "volume_names": [
+      "day28-clean-f6e33e5-r2_airflow-logs",
+      "day28-clean-f6e33e5-r2_clickhouse-data",
+      "day28-clean-f6e33e5-r2_grafana-data",
+      "day28-clean-f6e33e5-r2_kafka-data",
+      "day28-clean-f6e33e5-r2_minio-data",
+      "day28-clean-f6e33e5-r2_pg-data",
+      "day28-clean-f6e33e5-r2_prom-data",
+      "day28-clean-f6e33e5-r2_qdrant-data",
+      "day28-clean-f6e33e5-r2_redis-data"
+    ],
+    "demo_erp_request": "R-14763740542935607975146443068",
+    "demo_erp_rows_submitted": 1
+  },
+  "after_repeat": {
+    "utc": "2026-12-16T15:27:31.720251+00:00",
+    "compose_project": "day28-clean-f6e33e5-r2",
+    "services": {
+      "agent-api": {
+        "health": "healthy",
+        "memory_limit_bytes": 536870912,
+        "published_host_ports": [
+          "127.0.0.1:28101"
+        ]
+      },
+      "airflow": {
+        "health": "healthy",
+        "memory_limit_bytes": 1887436800,
+        "published_host_ports": [
+          "127.0.0.1:28102"
+        ]
+      },
+      "airflow-scheduler": {
+        "health": "healthy",
+        "memory_limit_bytes": 1887436800,
+        "published_host_ports": []
+      },
+      "clickhouse": {
+        "health": "healthy",
+        "memory_limit_bytes": 1572864000,
+        "published_host_ports": []
+      },
+      "connect": {
+        "health": "healthy",
+        "memory_limit_bytes": 1363148800,
+        "published_host_ports": [
+          "127.0.0.1:28115"
+        ]
+      },
+      "grafana": {
+        "health": "healthy",
+        "memory_limit_bytes": 536870912,
+        "published_host_ports": [
+          "127.0.0.1:28105"
+        ]
+      },
+      "kafka": {
+        "health": "healthy",
+        "memory_limit_bytes": 1258291200,
+        "published_host_ports": []
+      },
+      "langfuse-web": {
+        "health": "healthy",
+        "memory_limit_bytes": 2147483648,
+        "published_host_ports": [
+          "127.0.0.1:28109"
+        ]
+      },
+      "langfuse-worker": {
+        "health": "healthy",
+        "memory_limit_bytes": 1572864000,
+        "published_host_ports": []
+      },
+      "litellm": {
+        "health": "healthy",
+        "memory_limit_bytes": 2147483648,
+        "published_host_ports": [
+          "127.0.0.1:28108"
+        ]
+      },
+      "mcp-actions": {
+        "health": "healthy",
+        "memory_limit_bytes": 402653184,
+        "published_host_ports": [
+          "127.0.0.1:28114"
+        ]
+      },
+      "mcp-data": {
+        "health": "healthy",
+        "memory_limit_bytes": 402653184,
+        "published_host_ports": [
+          "127.0.0.1:28112"
+        ]
+      },
+      "mcp-knowledge": {
+        "health": "healthy",
+        "memory_limit_bytes": 402653184,
+        "published_host_ports": [
+          "127.0.0.1:28113"
+        ]
+      },
+      "minio": {
+        "health": "healthy",
+        "memory_limit_bytes": 838860800,
+        "published_host_ports": [
+          "127.0.0.1:28103",
+          "127.0.0.1:28104"
+        ]
+      },
+      "pipeline": {
+        "health": "healthy",
+        "memory_limit_bytes": 2147483648,
+        "published_host_ports": [
+          "127.0.0.1:28116"
+        ]
+      },
+      "postgres": {
+        "health": "healthy",
+        "memory_limit_bytes": 1073741824,
+        "published_host_ports": []
+      },
+      "prometheus": {
+        "health": "healthy",
+        "memory_limit_bytes": 536870912,
+        "published_host_ports": [
+          "127.0.0.1:28106"
+        ]
+      },
+      "qdrant": {
+        "health": null,
+        "memory_limit_bytes": 1073741824,
+        "published_host_ports": [
+          "127.0.0.1:28107"
+        ]
+      },
+      "redis": {
+        "health": "healthy",
+        "memory_limit_bytes": 268435456,
+        "published_host_ports": []
+      },
+      "research-agent": {
+        "health": "healthy",
+        "memory_limit_bytes": 402653184,
+        "published_host_ports": [
+          "127.0.0.1:28111"
+        ]
+      },
+      "sandbox-runner": {
+        "health": "healthy",
+        "memory_limit_bytes": 402653184,
+        "published_host_ports": []
+      },
+      "vllm-embedding": {
+        "health": "healthy",
+        "memory_limit_bytes": 5368709120,
+        "published_host_ports": []
+      }
+    },
+    "volume_names": [
+      "day28-clean-f6e33e5-r2_airflow-logs",
+      "day28-clean-f6e33e5-r2_clickhouse-data",
+      "day28-clean-f6e33e5-r2_grafana-data",
+      "day28-clean-f6e33e5-r2_kafka-data",
+      "day28-clean-f6e33e5-r2_minio-data",
+      "day28-clean-f6e33e5-r2_pg-data",
+      "day28-clean-f6e33e5-r2_prom-data",
+      "day28-clean-f6e33e5-r2_qdrant-data",
+      "day28-clean-f6e33e5-r2_redis-data"
+    ],
+    "demo_erp_request": "R-14763740542935607975146443068",
+    "demo_erp_rows_submitted": 1,
+    "services_and_bindings_unchanged": true,
+    "volumes_unchanged": true,
+    "compose_log_exact_secret_scan": {
+      "values_checked": 35,
+      "passed": true
+    }
+  }
+}
