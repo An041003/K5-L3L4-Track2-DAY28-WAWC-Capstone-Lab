@@ -1,0 +1,27 @@
+2026-12-16T06:23:47.7372665Z
+Docker Desktop (containerized) linux x86_64 CPUs=12 RAM_bytes=12426424320
+airflow Up 2 minutes (healthy)
+connect Up 2 minutes (healthy)
+embedding-test Up 2 minutes
+kafka Up 2 minutes (healthy)
+litellm Up 2 minutes
+mcp-data Up 2 minutes (healthy)
+mcp-knowledge Up 2 minutes (healthy)
+minio Up 2 minutes (healthy)
+pipeline Up 2 minutes (healthy)
+postgres Up 2 minutes (healthy)
+qdrant Up 2 minutes (healthy)
+register-cdc Exited (0) About a minute ago
+scheduler Up About a minute (healthy)
+day28-hung-cp3-1216-airflow-1 1.046GiB / 1.758GiB
+day28-hung-cp3-1216-connect-1 751.5MiB / 1.27GiB
+day28-hung-cp3-1216-embedding-test-1 2.615GiB / 3GiB
+day28-hung-cp3-1216-kafka-1 400.1MiB / 1.172GiB
+day28-hung-cp3-1216-litellm-1 1011MiB / 1.758GiB
+day28-hung-cp3-1216-mcp-data-1 67.31MiB / 384MiB
+day28-hung-cp3-1216-mcp-knowledge-1 69.23MiB / 384MiB
+day28-hung-cp3-1216-minio-1 224.2MiB / 800MiB
+day28-hung-cp3-1216-pipeline-1 158.8MiB / 2GiB
+day28-hung-cp3-1216-postgres-1 94.25MiB / 1GiB
+day28-hung-cp3-1216-qdrant-1 71.8MiB / 1GiB
+day28-hung-cp3-1216-scheduler-1 368.5MiB / 1.758GiB

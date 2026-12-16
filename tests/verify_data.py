@@ -53,6 +53,19 @@ class Stack:
         raise TimeoutError("Expected publication did not arrive")
 
 
+def verify_serving(stack):
+    """Compare every field and published version, including stale or missing accounts."""
+    gold = stack.api("/gold/account_facts")
+    serving = json.loads(stack.sql("""
+        SELECT coalesce(json_agg(a ORDER BY account_id), '[]') FROM serving.account_features a
+    """))
+    expected = sorted(({**row, "gold_version": gold["gold_version"]} for row in gold["rows"]),
+                      key=lambda row: row["account_id"])
+    if not expected or serving != expected:
+        raise AssertionError("Published Gold and serving differ or snapshot is empty")
+    print("Gold = serving for", len(serving), "accounts, gold_version", gold["gold_version"], flush=True)
+
+
 def verify(stack):
     print("UTC", datetime.now(timezone.utc).isoformat(), "run", stack.run_id, flush=True)
     status_url = "http://127.0.0.1:28115/connectors/day28/status"
@@ -145,11 +158,17 @@ def verify(stack):
     kinds = {event["eventType"] for event in events if event["airflow_run_id"] == stack.run_id}
     assert {"START", "FAIL", "COMPLETE"} <= kinds
     print("Delete removed account from published Gold and serving; lineage", sorted(kinds), flush=True)
+    verify_serving(stack)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--env-file", type=Path, default=Path(".work/data.env"))
     parser.add_argument('--integrated',action='store_true')
+    parser.add_argument("--serving-only", action="store_true", help="Read-only comparison of published Gold and PostgreSQL")
     args=parser.parse_args()
-    verify(Stack(args.env_file,args.integrated))
+    stack = Stack(args.env_file, args.integrated)
+    if args.serving_only:
+        verify_serving(stack)
+    else:
+        verify(stack)

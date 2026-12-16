@@ -1,0 +1,70 @@
+{
+  "publication": {
+    "gold_version": 3,
+    "region_version": 3,
+    "bronze_version": 4,
+    "published_at": "2026-12-16T06:22:21.895402+00:00",
+    "cdc_delay": 2.454423666000366
+  },
+  "bronze_events": 2506,
+  "unique_offsets": 2506,
+  "operations": {
+    "d": 2,
+    "u": 2,
+    "c": 2,
+    "r": 2500
+  },
+  "silver_versions": {
+    "accounts": 4,
+    "orders": 4,
+    "credit_requests": 4
+  },
+  "silver_rows": {
+    "accounts": 200,
+    "orders": 2000,
+    "credit_requests": 300
+  },
+  "matched_accounts": 200,
+  "matched_regions": 8,
+  "sample": {
+    "account_id": "C-1926",
+    "display_name": "C\u00f4ng ty Thi\u1ebft b\u1ecb B\u1ea3o An H\u00e0 N\u1ed9i 1",
+    "region": "H\u00e0 N\u1ed9i",
+    "credit_vnd": 9795000000,
+    "confirmed_orders": 7,
+    "confirmed_total_vnd": 691000000,
+    "open_requests": 1
+  },
+  "totals": {
+    "confirmed_orders": 1331,
+    "confirmed_total_vnd": 120747000000,
+    "open_requests": 102
+  },
+  "lineage": {
+    "events": {
+      "START": 38,
+      "COMPLETE": 37,
+      "FAIL": 1
+    },
+    "contract_violations": [
+      {
+        "airflow_run_id": "verify-1b0ae4567b464a79afe41f7d5632ddcd",
+        "failed_at": "2026-12-16T06:22:16.501642+00:00",
+        "quarantine": "quarantine/contracts/cdc/d5dcdc9e-961a-4d35-85d1-ff73e7ae7105.json",
+        "versions": {
+          "accounts": 2,
+          "orders": 2,
+          "credit_requests": 2
+        },
+        "failed": {
+          "credit_cap": 1
+        }
+      }
+    ],
+    "embedding_failures": 0,
+    "embedding_completed_rows": [
+      43
+    ]
+  },
+  "verified_at": "2026-12-16T06:23:20.098729+00:00"
+}

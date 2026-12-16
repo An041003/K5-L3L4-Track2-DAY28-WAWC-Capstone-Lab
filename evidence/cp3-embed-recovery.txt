@@ -1,0 +1,13 @@
+2026-12-15T08:30:08.973853910Z "POST /steps/docs_embed HTTP/1.1" 500 Internal Server Error
+2026-12-15T08:30:08.980713436Z   File "/app/vector_api.py", line 8, in embeddings
+2026-12-15T08:30:08.980774739Z httpx.ConnectError: [Errno -5] No address associated with hostname
+2026-12-15T08:30:27.360137708Z "POST /steps/docs_embed HTTP/1.1" 500 Internal Server Error
+2026-12-15T08:30:27.366112851Z   File "/app/vector_api.py", line 8, in embeddings
+2026-12-15T08:30:27.366186256Z httpx.ConnectError: [Errno -2] Name or service not known
+2026-12-15T08:30:45.809886092Z "POST /steps/docs_embed HTTP/1.1" 500 Internal Server Error
+2026-12-15T08:30:45.814358214Z   File "/app/vector_api.py", line 8, in embeddings
+2026-12-15T08:30:45.814423418Z httpx.ConnectError: [Errno -2] Name or service not known
+2026-12-15T08:33:38.077936487Z litellm started
+2026-12-15T08:34:16.509008869Z "POST /steps/docs_embed HTTP/1.1" 200 OK
+2026-12-15T08:34:41.941746537Z "POST /steps/docs_embed HTTP/1.1" 200 OK
+2026-12-15T08:34:44.293766668Z "POST /steps/docs_embed HTTP/1.1" 200 OK

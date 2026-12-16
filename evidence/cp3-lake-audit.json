@@ -1,0 +1,85 @@
+{
+  "publication": {
+    "gold_version": 5,
+    "region_version": 5,
+    "bronze_version": 7,
+    "published_at": "2026-12-15T08:23:46.386691+00:00",
+    "cdc_delay": 12.586731910705566
+  },
+  "bronze_events": 2509,
+  "unique_offsets": 2509,
+  "operations": {
+    "d": 3,
+    "u": 3,
+    "c": 3,
+    "r": 2500
+  },
+  "silver_versions": {
+    "accounts": 7,
+    "orders": 7,
+    "credit_requests": 7
+  },
+  "silver_rows": {
+    "accounts": 200,
+    "orders": 2000,
+    "credit_requests": 300
+  },
+  "matched_accounts": 200,
+  "matched_regions": 8,
+  "sample": {
+    "account_id": "C-1926",
+    "display_name": "C\u00f4ng ty Thi\u1ebft b\u1ecb B\u1ea3o An H\u00e0 N\u1ed9i 1",
+    "region": "H\u00e0 N\u1ed9i",
+    "credit_vnd": 9795000000,
+    "confirmed_orders": 7,
+    "confirmed_total_vnd": 691000000,
+    "open_requests": 1
+  },
+  "totals": {
+    "confirmed_orders": 1331,
+    "confirmed_total_vnd": 120747000000,
+    "open_requests": 102
+  },
+  "lineage": {
+    "events": {
+      "START": 89,
+      "COMPLETE": 78,
+      "FAIL": 11
+    },
+    "contract_violations": [
+      {
+        "airflow_run_id": "verify-df189272669047bb85b796d644896d8d",
+        "failed_at": "2026-12-15T08:19:24.894663+00:00",
+        "quarantine": "quarantine/contracts/cdc/8ae5e3b6-7219-4b75-8854-7ed59be5743c.json",
+        "versions": {
+          "accounts": 2,
+          "orders": 2,
+          "credit_requests": 2
+        },
+        "failed": {
+          "credit_cap": 1
+        }
+      },
+      {
+        "airflow_run_id": "manual__2026-12-15T08:23:09+00:00",
+        "failed_at": "2026-12-15T08:23:14.311765+00:00",
+        "quarantine": "quarantine/contracts/cdc/540e96a2-8721-452b-a24c-9bd3a9275b83.json",
+        "versions": {
+          "accounts": 5,
+          "orders": 5,
+          "credit_requests": 5
+        },
+        "failed": {
+          "credit_cap": 1
+        }
+      }
+    ],
+    "embedding_failures": 9,
+    "embedding_completed_rows": [
+      43,
+      44,
+      43
+    ]
+  },
+  "verified_at": "2026-12-16T06:20:33.052542+00:00"
+}
