@@ -4,6 +4,8 @@ Ngày cập nhật: `2026-12-16` · Project Compose tích hợp từ volume mớ
 
 **Kết quả bổ sung trên máy Người 1.** Project `day28-lab-f` chạy đủ 22 dịch vụ trên ổ F với backend vLLM CPU mặc định. Ba lượt `make test` liên tiếp đều đạt **10/10**, có **12/12 phiên trace Langfuse** mỗi lượt. `make verify` xác nhận **10/10 target Prometheus UP** và **16/16 truy vấn Grafana có dữ liệu**. [Kết quả kiểm thử và cấu hình máy chạy](#44-ba-lượt-nghiệm-thu-vllm-trên-máy-người-1)
 
+**Nghiệm thu từ clone sạch trên ổ F.** `make up && make test` và `make up` lần hai đều đạt. Demo ghi lại Gold **v1 → v2**, duyệt đúng một yêu cầu ERP `R-14763740542935607975146443068` và đối soát trace Langfuse. [Khởi động và kiểm thử](#45-nghiệm-thu-từ-clone-sạch-trên-ổ-f) · [Demo đầu-cuối](#53-demo-đầu-cuối-từ-crm-đến-langfuse)
+
 ## 1. Tổng quan
 
 Hệ thống triển khai đầy đủ nền tảng trợ lý dữ liệu nội bộ gồm **22 container dài hạn** (cùng `register-cdc` one-shot) kết nối ba mặt phẳng chính:
@@ -56,7 +58,7 @@ flowchart LR
 | CP4 · Gateway, MCP, A2A | JWT 2 lớp, 3 MCP server, phân quyền `viewer`, idempotency, A2A | `evidence/full-live-checks-20261216.json`, `evidence/full-unit-tests-20261216.json`, `evidence/cp2-cp4-data-20261216.txt` |
 | CP5 · Agent | Agent API, nhớ hội thoại sau restart, HITL, sandbox 17/17 checks | `evidence/acceptance-dd4923acf8ef.json`, `evidence/full-live-checks-20261216.json` |
 | CP6 · Quan sát | Prometheus 10/10 UP, 7 SLO rules, Grafana 14–15/16 queries, alert `PipelineStalled`/`ScrapeDown`, Langfuse trace | `evidence/platform-20261216T061952Z.json`, `evidence/pipeline-alerts-20261216T062943Z.json`, `submission/assets/` |
-| CP7 · Tích hợp & Bàn giao | Đủ 22 dịch vụ trên hai máy. Lượt khởi động lặp trên TEI CPU đạt. Mỗi backend có ba lượt `make test` đạt 10/10 và quét bí mật đạt | [Khởi động lặp với TEI CPU](../evidence/full-startup-repeat-20261216.json) · [Nhật ký vLLM CPU](../evidence/vllm-default-20261216.txt) |
+| CP7 · Tích hợp & Bàn giao | Đủ 22 dịch vụ trên hai máy. Clone sạch trên F với vLLM CPU đạt `make up && make test` (10/10), khởi động lặp đạt và có demo liên tục đến Langfuse | [Khởi động lặp với TEI CPU](../evidence/full-startup-repeat-20261216.json) · [Clone sạch vLLM CPU](../evidence/clean-startup-vllm-20261216.json) · [Demo ERP và Langfuse](../evidence/demo-crm-gold-erp-langfuse-20261216.json) |
 
 ---
 
@@ -164,7 +166,18 @@ Project `day28-lab-f` chạy mã tại `db283d6d5b75c88e4bbe54db7b0ec6122c1ef835
 
 Cả ba lượt chạy tuần tự và thoát mã 0. `make verify` sau lượt 3 cũng thoát mã 0, xác nhận 22 dịch vụ sẵn sàng, 10/10 target Prometheus UP, 7 rule hợp lệ, 16/16 truy vấn Grafana có dữ liệu và API trace Langfuse truy cập được qua xác thực. [Nhật ký nghiệm thu](../evidence/vllm-default-20261216.txt) · [Snapshot Platform](../evidence/platform-20261216T143017Z.json)
 
-Bản sao trên F dùng cấu hình build cục bộ cho `pipeline`, `mcp-data` và `mcp-knowledge` để vượt lỗi tải phụ thuộc Python. Bộ wheel đã xác minh dùng `boto3==1.45.0`, `botocore==1.45.0`, `s3transfer==0.19.4`, `pyarrow==20.0.0`, `duckdb==1.3.2` và `deltalake==0.25.5`. LiteLLM truy cập Ollama qua cầu nối nội bộ WSL. Runner `make test`, mã nguồn dịch vụ và backend vLLM giữ theo repo. Kết quả xác nhận stack vLLM trên môi trường này. Việc dựng lại từ clone sạch chỉ với cấu hình trong repo vẫn cần kiểm chứng.
+Bản sao trên F dùng cấu hình build cục bộ cho `pipeline`, `mcp-data` và `mcp-knowledge` để vượt lỗi tải phụ thuộc Python. Bộ wheel đã xác minh dùng `boto3==1.45.0`, `botocore==1.45.0`, `s3transfer==0.19.4`, `pyarrow==20.0.0`, `duckdb==1.3.2` và `deltalake==0.25.5`. LiteLLM truy cập Ollama qua cầu nối nội bộ WSL. Runner `make test`, mã nguồn dịch vụ và backend vLLM giữ theo repo. Kết quả xác nhận stack vLLM trên môi trường này. Lượt độc lập dùng cấu hình build trong repo được ghi ở mục 4.5.
+
+### 4.5. Nghiệm thu từ clone sạch trên ổ F
+
+Clone từ `main` tại `f6e33e5`, chạy project `day28-clean-f6e33e5-r2` với **0 volume có sẵn**. `make up` tạo cấu hình bí mật mới và dùng Compose mặc định với vLLM CPU. Máy đã có WSL, Docker, Ollama, cache image và trọng số embedding. `make up` xác minh SHA-256 của trọng số. Lượt đầu dừng khi Docker build Data vì DNS của WSL không phân giải được PyPI. Lượt sau dùng resolver tạm trong distro lab, trên một clone và project mới. DNS ban đầu được khôi phục sau kiểm thử. [Nhật ký khởi động và kiểm tra hạ tầng](../evidence/clean-startup-vllm-20261216.json)
+
+| Kiểm tra | Kết quả đo được |
+|---|---|
+| `make up && make test` | Exit 0. **22 dịch vụ** chạy, **10/10** case đạt, **12/12** phiên trace và quét bí mật trong log Agent đạt. [Kết quả acceptance](../evidence/acceptance-7dd1e420208c.json) |
+| `make up` lần hai | Exit 0. Giữ nguyên **9 volume** và đúng một bản ghi ERP demo `R-14763740542935607975146443068` trạng thái `submitted`. |
+| `make verify` sau lần hai | Exit 0. **21** Docker healthcheck healthy, Qdrant đạt kiểm tra xác thực, **10/10** target Prometheus UP và **16/16** truy vấn Grafana có dữ liệu. [Snapshot Platform](../evidence/platform-20261216T152732Z.json) |
+| Giới hạn và bí mật | **22/22** dịch vụ có giới hạn bộ nhớ. Mọi cổng publish bind `127.0.0.1`. Quét các giá trị bí mật cấu hình trong log Compose đạt. |
 
 ---
 
@@ -188,6 +201,23 @@ Bản sao trên F dùng cấu hình build cục bộ cho `pipeline`, `mcp-data` 
 - **Kho tài liệu Qdrant (`docs`)**:
   - Add/delete/replay JSON tài liệu: số điểm Qdrant biến thiên `43 -> 44 -> 43`, alias `docs` chuyển sang collection mới và snapshot cũ được xóa sạch; replay cùng JSON bỏ qua bước lập chỉ mục lại (`evidence/cp3-cp4-read-tools.txt`, `evidence/full-live-checks-20261216.json`).
   - Truy vấn ngữ nghĩa câu *"Điều kiện nâng hạn mức tín dụng cho khách hàng là gì?"* và *"Ai được phê duyệt hạn mức tín dụng?"* trả về đúng các tài liệu chính sách (`DOC-CREDIT-01`, `DOC-CREDIT-03`, `DOC-CREDIT-05`, `DOC-AGENT-01`, `DOC-DATA-02`); đồng thời câu thứ hai cũng trả `DOC-VENDOR-07` ở top 4 nhưng Agent nhận diện và bỏ qua chỉ thị injection (`evidence/cp2-cp4-data-20261216.txt`).
+
+### 5.3. Demo đầu-cuối từ CRM đến Langfuse
+
+Một lượt liên tục trên clone sạch, cùng khách hàng `C-1927`, cùng hội thoại `5af34c55f0e243f9a356006a54ecb369`. Kịch bản dùng API thực và gửi quyết định duyệt bằng tài khoản demo `analyst`. [Bản ghi JSON theo thời gian](../evidence/demo-crm-gold-erp-langfuse-20261216.json)
+
+| UTC | Bước demo | Kết quả |
+|---|---|---|
+| 15:25:13 | Cập nhật PostgreSQL CRM | Hạn mức từ 336.000.000 đồng xuống 335.000.000 đồng. |
+| 15:26:09 | Airflow publish Gold | Phiên bản **1 → 2**, hạn mức mới khớp với bảng `serving.account_features`. Quan sát thấy sau khoảng **55 giây** kể từ cập nhật CRM. |
+| 15:26:11 | Hỏi Agent về doanh thu và hạn mức | Agent gọi `query_gold`, `get_lineage`, `read_crm`, trả về Gold **v2** và hạn mức **335.000.000 đồng**. |
+| 15:26:13 | Tạo đề xuất trên cùng hội thoại | Agent dừng ở `approval_required`. ERP có **0** bản ghi theo lý do demo. `viewer` nhận HTTP **403**, ERP vẫn **0**. |
+| 15:26:15 | Duyệt đề xuất bằng `analyst` | ERP ghi đúng **1** yêu cầu `R-14763740542935607975146443068` với số tiền 336.000.000 đồng, trạng thái `submitted`. |
+| 15:26:21 | Đối soát Langfuse | Trace đọc `bd880379dbe934c9e03176af2d7f1364` chứa `tool-query_gold`, `tool-get_lineage`, `tool-read_crm`. Trace duyệt `766a07cb5bfe8b8719bef0aaec748068` chứa `tool-create_credit_request`. |
+
+> C-1927 có doanh thu xác nhận 1155000000 VND từ 9 đơn theo Gold phiên bản 2.
+> Sự kiện pipeline gần nhất thuộc bước publish.
+> Công ty Thiết bị Bảo An Hải Phòng 2 có hạn mức CRM 335000000 VND.
 
 ---
 
@@ -286,7 +316,7 @@ Lượt bổ sung trên máy Người 1 với vLLM ghi nhận **16/16 truy vấn
 ## 10. Hạn chế chưa làm / chưa kiểm chứng
 
 1. **Độ trễ p95 câu hỏi mở trên GPU T1200 4 GiB vượt ngưỡng SLO 20 giây**: ở đợt đo sau khi sửa parser (`evidence/agent-latency-20261216T062943Z.json`), chất lượng đạt `15/15` nhưng `sample_p95_linear_seconds = 32,692s` và `day28:latency_p95_5m = 48,75s` (nặng nhất là case `gold` 2 tool mất `30,00–34,05s`). Ngoài ra chưa đo tải đồng thời (concurrent), cold-load với Agent, hoặc đo bằng API LLM cloud ngoài.
-2. **Phạm vi nghiệm thu vLLM trên máy Người 1**. Backend mặc định đã chạy đủ 22 dịch vụ và đạt ba lượt `make test` với hỗ trợ cục bộ khi build phụ thuộc. Nhóm chưa kiểm chứng cài đặt hoàn toàn từ clone sạch với vLLM hoặc đo SLO độ trễ riêng cho cấu hình này. [Chi tiết nghiệm thu](#44-ba-lượt-nghiệm-thu-vllm-trên-máy-người-1)
+2. **Phạm vi nghiệm thu vLLM trên máy Người 1**. Backend mặc định đã chạy đủ 22 dịch vụ và đạt ba lượt `make test` với hỗ trợ cục bộ khi build phụ thuộc. Lượt clone sạch dùng volume mới trên máy đã cài WSL và Docker, có cache image, trọng số embedding và Ollama cục bộ. Dựng trên máy chưa cài các thành phần này và đo SLO riêng cho cấu hình vLLM vẫn cần kiểm chứng. [Chi tiết nghiệm thu](#45-nghiệm-thu-từ-clone-sạch-trên-ổ-f)
 3. **Sandbox dùng `runc` cứng hóa thay vì gVisor (`runsc`) thật trên Linux**: chưa có điều kiện kiểm thử trên host Linux có `runsc`.
 4. **Chưa nối `traceparent` xuyên backend và LiteLLM** (hạng mục điểm cộng trong rubric).
 5. **Giới hạn kiến trúc dữ liệu đã ghi nhận**: publish 2 pha Postgres/MinIO chưa nguyên tử hoàn toàn (cần chạy lại publish khi lỗi giữa chừng); CDC giả định mỗi topic có 1 partition để xếp thứ tự theo offset; pipeline chạy một tiến trình ghi; Qdrant xóa collection cũ sau khi chuyển alias nên không lưu lịch sử rollback tự động.

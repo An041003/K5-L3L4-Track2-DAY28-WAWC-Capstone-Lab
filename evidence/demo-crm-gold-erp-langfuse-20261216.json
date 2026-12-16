@@ -1,0 +1,111 @@
+{
+  "project": "day28-clean-f6e33e5-r2",
+  "base_commit": "f6e33e5e8a51c072db9f568f9f314e67db6cbe7e",
+  "steps": [
+    {
+      "utc": "2026-12-16T15:25:13.213497+00:00",
+      "step": "before",
+      "account_id": "C-1927",
+      "crm_limit_vnd": 336000000,
+      "gold_limit_vnd": 336000000,
+      "gold_version": 1
+    },
+    {
+      "utc": "2026-12-16T15:25:13.843067+00:00",
+      "step": "crm_update",
+      "id": "C-1927",
+      "credit_vnd": 335000000,
+      "updated_at": "2026-12-16T15:25:13.833962+00:00"
+    },
+    {
+      "utc": "2026-12-16T15:26:09.095598+00:00",
+      "step": "gold_published",
+      "account_id": "C-1927",
+      "before_version": 1,
+      "gold_version": 2,
+      "limit_vnd": 335000000,
+      "serving": {
+        "account_id": "C-1927",
+        "credit_vnd": 335000000,
+        "gold_version": 2
+      },
+      "publish_run_id": "f0f3b3a2-7d45-41e5-b47a-bfbb127eb659",
+      "airflow_run_id": "scheduled__2026-12-16T15:25:00+00:00",
+      "published_at": "2026-12-16T15:26:06.319528+00:00",
+      "lineage_completed_at": "2026-12-16T15:26:06.331711+00:00",
+      "bronze_version": 2
+    },
+    {
+      "utc": "2026-12-16T15:26:11.135260+00:00",
+      "step": "agent_answer",
+      "thread_id": "5af34c55f0e243f9a356006a54ecb369",
+      "question": "Doanh thu xác nhận của C-1927 theo Gold phiên bản nào? Cho biết cả hạn mức CRM mới.",
+      "answer": "C-1927 có doanh thu xác nhận 1155000000 VND từ 9 đơn theo Gold phiên bản 2.\nSự kiện pipeline gần nhất thuộc bước publish.\nCông ty Thiết bị Bảo An Hải Phòng 2 có hạn mức CRM 335000000 VND.",
+      "tools": [
+        "query_gold",
+        "get_lineage",
+        "read_crm"
+      ]
+    },
+    {
+      "utc": "2026-12-16T15:26:13.311628+00:00",
+      "step": "approval_required",
+      "account_id": "C-1927",
+      "requested_vnd": 336000000,
+      "reason": "Demo nghiem thu 5af34c55f0e243f9a356006a54ecb369",
+      "agent_status": "approval_required",
+      "erp_before_approval": 0,
+      "viewer_http": 403,
+      "erp_after_viewer": 0
+    },
+    {
+      "utc": "2026-12-16T15:26:15.032946+00:00",
+      "step": "approved_erp",
+      "approver_role": "analyst",
+      "agent_answer": "Yêu cầu R-14763740542935607975146443068 có trạng thái submitted.",
+      "tools": [
+        "create_credit_request"
+      ],
+      "erp_rows": 1,
+      "row": {
+        "id": "R-14763740542935607975146443068",
+        "account_id": "C-1927",
+        "requested_vnd": 336000000,
+        "reason": "Demo nghiem thu 5af34c55f0e243f9a356006a54ecb369",
+        "status": "submitted"
+      }
+    },
+    {
+      "utc": "2026-12-16T15:26:21.527088+00:00",
+      "step": "langfuse",
+      "session_id": "analyst:5af34c55f0e243f9a356006a54ecb369",
+      "trace_count": 3,
+      "traces": [
+        {
+          "trace_id": "bd880379dbe934c9e03176af2d7f1364",
+          "timestamp": "2026-12-16T15:26:09.098Z",
+          "tool_spans": [
+            "tool-get_lineage",
+            "tool-query_gold",
+            "tool-read_crm"
+          ]
+        },
+        {
+          "trace_id": "75e8add200963dd4a2203b474750ee1e",
+          "timestamp": "2026-12-16T15:26:11.838Z",
+          "tool_spans": [
+            "tool-create_credit_request"
+          ]
+        },
+        {
+          "trace_id": "766a07cb5bfe8b8719bef0aaec748068",
+          "timestamp": "2026-12-16T15:26:13.315Z",
+          "tool_spans": [
+            "tool-create_credit_request"
+          ]
+        }
+      ]
+    }
+  ],
+  "passed": true
+}
