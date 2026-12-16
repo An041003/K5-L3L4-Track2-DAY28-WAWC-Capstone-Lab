@@ -377,7 +377,7 @@ Quality review and fixes, 2026-12-15, feat/agent
 - This verifies the existing dev stack rebuilt with merged Data source. It does
   not constitute a fresh-volume make up / make test bootstrap of the shared stack.
 
-Handoff verification 16/12/2026 (Person 2 scope)
+Handoff verification 16/12/2026 (Nguyễn Văn Hiếu scope)
 - Shared make up attempted from ccfcddc snapshot with isolated day28-full-20261216 volumes. Blocked during vLLM pull by full Docker drive D; shared make test NOT RUN. Fresh Compose acceptance remains a Platform handoff item.
 - Moved Docker disk to E after offline SHA256 comparison; engine restored, all 44 original volumes retained. Original business counts before acceptance unchanged: accounts=200, orders=2000, credit_requests=335. PostgreSQL dumps retained privately under .work/full-compose-20261216/dev-backup.
 - Test containers stopped, original day28-agent-dev stack restored 20/20 healthy, Prometheus 10/10 UP. Docker launcher for this machine: E:/DockerLocal/Start-Docker.ps1 (sets LOCALAPPDATA for pre-existing broken junction).

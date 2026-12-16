@@ -2,7 +2,7 @@
 
 Ngày cập nhật: `2026-12-16` · Project Compose tích hợp từ volume mới: `day28-full-lowmem-20261216` · Project kiểm chứng Data độc lập: `day28-hung-cp3-1216`.
 
-**Kết quả bổ sung trên máy Người 1.** Project `day28-lab-f` chạy đủ 22 dịch vụ trên ổ F với backend vLLM CPU mặc định. Ba lượt `make test` liên tiếp đều đạt **10/10**, có **12/12 phiên trace Langfuse** mỗi lượt. `make verify` xác nhận **10/10 target Prometheus UP** và **16/16 truy vấn Grafana có dữ liệu**. [Kết quả kiểm thử và cấu hình máy chạy](#44-ba-lượt-nghiệm-thu-vllm-trên-máy-người-1)
+**Kết quả bổ sung trên máy Lê Gia Hưng.** Project `day28-lab-f` chạy đủ 22 dịch vụ trên ổ F với backend vLLM CPU mặc định. Ba lượt `make test` liên tiếp đều đạt **10/10**, có **12/12 phiên trace Langfuse** mỗi lượt. `make verify` xác nhận **10/10 target Prometheus UP** và **16/16 truy vấn Grafana có dữ liệu**. [Kết quả kiểm thử và cấu hình máy chạy](#44-ba-lượt-nghiệm-thu-vllm-trên-máy-lê-gia-hưng)
 
 **Nghiệm thu từ clone sạch trên ổ F.** `make up && make test` và `make up` lần hai đều đạt. Demo ghi lại Gold **v1 → v2**, duyệt đúng một yêu cầu ERP `R-14763740542935607975146443068` và đối soát trace Langfuse. [Khởi động và kiểm thử](#45-nghiệm-thu-từ-clone-sạch-trên-ổ-f) · [Demo đầu-cuối](#53-demo-đầu-cuối-từ-crm-đến-langfuse)
 
@@ -72,7 +72,7 @@ flowchart LR
   - **GPU & LLM cục bộ**: `NVIDIA T1200 Laptop GPU` (4096 MiB VRAM, tại thời điểm chụp còn 3054 MiB), Ollama `0.40.22` chạy model `qwen3:4b-instruct-2507-q4_K_M` (`Q4_K_M`, size `4.485.021.694 bytes`, `size_vram: 2.350.813.019 bytes`, `context_length: 32768`, runner `llamacpp`).
   - **Runtime sandbox**: `runc` cứng hóa (`DefaultRuntime: runc`).
 - **Môi trường kiểm chứng Data độc lập (CP2–CP4)**: Docker Desktop Linux `x86_64`, 12 CPU, RAM cấp cho Docker `11,57 GiB`, project `day28-hung-cp3-1216`, seed 28, dùng `tests/embedding/compose.yaml` (`TEI CPU` + LiteLLM).
-- **Môi trường nghiệm thu vLLM trên máy Lê Gia Hưng (Người 1)** dùng Windows và WSL2 với Alpine Linux 3.25, Docker Engine 29.10.2, Docker Compose 5.8.1 và runtime `runc`. Máy dùng Intel Core i5-11400H, 12 CPU logic và 24 GiB RAM vật lý. Docker thấy 11,57 GiB RAM. Ollama chạy Qwen 4B trên host có RTX 3050 Ti 4 GiB. Docker và mô hình được lưu trên ổ F, với swap WSL 4 GiB trên cùng ổ. [Trạng thái project khi nghiệm thu](../evidence/platform-20261216T143017Z.json)
+- **Môi trường nghiệm thu vLLM trên máy Lê Gia Hưng** dùng Windows và WSL2 với Alpine Linux 3.25, Docker Engine 29.10.2, Docker Compose 5.8.1 và runtime `runc`. Máy dùng Intel Core i5-11400H, 12 CPU logic và 24 GiB RAM vật lý. Docker thấy 11,57 GiB RAM. Ollama chạy Qwen 4B trên host có RTX 3050 Ti 4 GiB. Docker và mô hình được lưu trên ổ F, với swap WSL 4 GiB trên cùng ổ. [Trạng thái project khi nghiệm thu](../evidence/platform-20261216T143017Z.json)
 
 ---
 
@@ -114,7 +114,7 @@ flowchart LR
 
 Đo tức thời lúc `06:23:47Z` ngày 16/12/2026 (`evidence/cp3-data-runtime-20261216.txt`) với 12 container đang chạy (`postgres` `94,25 MiB`, `minio` `224,2 MiB`, `kafka` `400,1 MiB`, `connect` `751,5 MiB`, `airflow` `1,046 GiB`, `scheduler` `368,5 MiB`, `pipeline` `158,8 MiB`, `qdrant` `71,8 MiB`, `mcp-data` `67,31 MiB`, `mcp-knowledge` `69,23 MiB`, `litellm` `1.011 MiB`, `embedding-test` `2,615 GiB`; `register-cdc` thoát mã 0).
 
-### 3.3. Tài nguyên của cấu hình vLLM trên máy Người 1
+### 3.3. Tài nguyên của cấu hình vLLM trên máy Lê Gia Hưng
 
 Lúc `2026-12-16T14:30:17Z`, cả 22 dịch vụ của `day28-lab-f` đang chạy. Có 21 dịch vụ báo `healthy`. Qdrant ở trạng thái `running` và đạt kiểm tra xác thực của `make verify`. Tổng RAM tức thời từ `docker stats` khoảng **9,88 GiB**, trong đó `vllm-embedding` dùng **3,223 GiB** trên giới hạn **5 GiB**. [Số đo từng container](../evidence/platform-20261216T143017Z.json)
 
@@ -154,7 +154,7 @@ Chạy `tests/benchmark_agent_latency.py` (3 vòng × 5 nhóm câu hỏi mở `c
 
 *(Lưu ý đối chiếu: trên máy của thành viên Agent dùng RTX 2050 cùng profile `num_gpu=99`, `evidence/agent-latency-20261215T170613Z.json` từng ghi nhận warm/sequential p95 mẫu `16,31s` và Prom 5m `18,75s`, nhưng con số đó chỉ thuộc stack dev của máy Agent và không đại diện cho kết quả Compose chung trên máy T1200 hiện tại.)*
 
-### 4.4. Ba lượt nghiệm thu vLLM trên máy Người 1
+### 4.4. Ba lượt nghiệm thu vLLM trên máy Lê Gia Hưng
 
 Project `day28-lab-f` chạy mã tại `db283d6d5b75c88e4bbe54db7b0ec6122c1ef835` với `DAY28_LOW_MEMORY=0`. Alias `embed` qua LiteLLM gọi image `vllm/vllm-openai-cpu:v0.35.0` và trả HTTP 200 với vector **384 chiều**. Ollama chạy `qwen3:4b-instruct-2507-q4_K_M` cục bộ, context 32.768. [Nhật ký khởi động và kiểm tra embedding](../evidence/vllm-default-20261216.txt)
 
@@ -267,14 +267,14 @@ Một lượt liên tục trên clone sạch, cùng khách hàng `C-1927`, cùng
 
 ![Langfuse trace agent-chat](assets/langfuse-trace-20261216.png)
 
-Lượt bổ sung trên máy Người 1 với vLLM ghi nhận **16/16 truy vấn Grafana có dữ liệu** và **10/10 target Prometheus UP**. Ba lượt `make test` đều xác minh **12/12 phiên Langfuse**. [Kết quả `make verify`](../evidence/vllm-default-20261216.txt) · [Số liệu Prometheus](../evidence/platform-20261216T143017Z.json)
+Lượt bổ sung trên máy Lê Gia Hưng với vLLM ghi nhận **16/16 truy vấn Grafana có dữ liệu** và **10/10 target Prometheus UP**. Ba lượt `make test` đều xác minh **12/12 phiên Langfuse**. [Kết quả `make verify`](../evidence/vllm-default-20261216.txt) · [Số liệu Prometheus](../evidence/platform-20261216T143017Z.json)
 
 ---
 
 ## 8. Chi phí LLM
 
 - **Tổng chi phí API LLM trả phí phát sinh trong toàn bộ quá trình kiểm chứng trên Compose chung và luồng Data độc lập**: **0 USD**.
-- Sáu lượt nghiệm thu của hai cấu hình đều dùng Ollama cục bộ với `qwen3:4b-instruct-2507-q4_K_M`. MiniLM chạy bằng TEI CPU trên máy Platform và vLLM CPU trên máy Người 1. Hai đợt đo độ trễ trên máy Platform cũng dùng mô hình cục bộ.
+- Sáu lượt nghiệm thu của hai cấu hình đều dùng Ollama cục bộ với `qwen3:4b-instruct-2507-q4_K_M`. MiniLM chạy bằng TEI CPU trên máy Platform và vLLM CPU trên máy Lê Gia Hưng. Hai đợt đo độ trễ trên máy Platform cũng dùng mô hình cục bộ.
 - Theo thiết kế nộp bài (`SUBMISSION.md`), repo giữ `.llm.env.example` để giảng viên cấu hình `LLM_MODEL`, `LLM_API_BASE`, `LLM_API_KEY` theo nhà cung cấp của người chấm khi chạy đánh giá.
 
 ---
@@ -316,7 +316,7 @@ Lượt bổ sung trên máy Người 1 với vLLM ghi nhận **16/16 truy vấn
 ## 10. Hạn chế chưa làm / chưa kiểm chứng
 
 1. **Độ trễ p95 câu hỏi mở trên GPU T1200 4 GiB vượt ngưỡng SLO 20 giây**: ở đợt đo sau khi sửa parser (`evidence/agent-latency-20261216T062943Z.json`), chất lượng đạt `15/15` nhưng `sample_p95_linear_seconds = 32,692s` và `day28:latency_p95_5m = 48,75s` (nặng nhất là case `gold` 2 tool mất `30,00–34,05s`). Ngoài ra chưa đo tải đồng thời (concurrent), cold-load với Agent, hoặc đo bằng API LLM cloud ngoài.
-2. **Phạm vi nghiệm thu vLLM trên máy Người 1**. Backend mặc định đã chạy đủ 22 dịch vụ và đạt ba lượt `make test` với hỗ trợ cục bộ khi build phụ thuộc. Lượt clone sạch dùng volume mới trên máy đã cài WSL và Docker, có cache image, trọng số embedding và Ollama cục bộ. Dựng trên máy chưa cài các thành phần này và đo SLO riêng cho cấu hình vLLM vẫn cần kiểm chứng. [Chi tiết nghiệm thu](#45-nghiệm-thu-từ-clone-sạch-trên-ổ-f)
+2. **Phạm vi nghiệm thu vLLM trên máy Lê Gia Hưng**. Backend mặc định đã chạy đủ 22 dịch vụ và đạt ba lượt `make test` với hỗ trợ cục bộ khi build phụ thuộc. Lượt clone sạch dùng volume mới trên máy đã cài WSL và Docker, có cache image, trọng số embedding và Ollama cục bộ. Dựng trên máy chưa cài các thành phần này và đo SLO riêng cho cấu hình vLLM vẫn cần kiểm chứng. [Chi tiết nghiệm thu](#45-nghiệm-thu-từ-clone-sạch-trên-ổ-f)
 3. **Sandbox dùng `runc` cứng hóa thay vì gVisor (`runsc`) thật trên Linux**: chưa có điều kiện kiểm thử trên host Linux có `runsc`.
 4. **Chưa nối `traceparent` xuyên backend và LiteLLM** (hạng mục điểm cộng trong rubric).
 5. **Giới hạn kiến trúc dữ liệu đã ghi nhận**: publish 2 pha Postgres/MinIO chưa nguyên tử hoàn toàn (cần chạy lại publish khi lỗi giữa chừng); CDC giả định mỗi topic có 1 partition để xếp thứ tự theo offset; pipeline chạy một tiến trình ghi; Qdrant xóa collection cũ sau khi chuyển alias nên không lưu lịch sử rollback tự động.
@@ -325,10 +325,10 @@ Lượt bổ sung trên máy Người 1 với vLLM ghi nhận **16/16 truy vấn
 
 ## 11. Đóng góp từng thành viên
 
-Đối chiếu theo `git log --format='%an'`, lịch sử Pull Request (#1–#5) và [TEAM.md](../TEAM.md):
+Đối chiếu theo `git log --format='%an'`, lịch sử Pull Request (#1–#8) và [TEAM.md](../TEAM.md):
 
 | Thành viên | MSSV | GitHub | Vai trò & phạm vi đóng góp kiểm chứng được |
 |---|---|---|---|
-| **Lê Gia Hưng** (Người 1) | `2A202603713` | `LeGiaHung29805` | **Data Engineering & MCP Data/Knowledge**: bộ sinh dữ liệu seed xác định (`data/generate.py`), schema & grants Postgres, Debezium CDC, Pipeline 5 bước Bronze/Silver/Gold + 28 contract + quarantine + OpenLineage, 2 DAG Airflow, Qdrant `docs` lọc vai trò, `mcp-data` & `mcp-knowledge`, bộ kiểm thử `verify_data.py` / `verify_lake.py` / `verify_read_tools.py` và báo cáo/đối soát phần Data (PR #2, #5). |
-| **Nguyễn Văn Hiếu** (Người 2) | `2A202603746` | `lunaHieu` | **AI Engineering & Gateway/Tools**: LiteLLM gateway (`services/litellm/`), cấp virtual key & `object_permission` MCP, JWT/RBAC, `mcp-actions` (idempotent ERP write), `research-agent` (A2A), `agent-api` (bộ nhớ Postgres, LangGraph HITL, guardrails, rút gọn payload, Ollama/Qwen local & GPU profile) và các script `test_agent.py` / `benchmark_agent_latency.py` (PR #4). |
-| **Nguyễn Bình An** (Người 3) | `2A202603606` | `An041003` | **Platform & Integration**: khởi tạo repo, `infra/build_compose.py`, `compose.yaml`, `compose.low-memory.yaml`, `infra/orchestrate.py`, `sandbox-runner` cứng hóa, cấu hình Prometheus/SLO/Grafana/Langfuse, kiểm chứng volume mới 22 container, đối soát độc lập, alert `PipelineStalled`, biến thể/latency và tổng hợp báo cáo nhóm (PR #1, #3 và PR hoàn thiện cuối). |
+| **Lê Gia Hưng** | `2A202603713` | `LeGiaHung29805` | **Data Engineering & MCP Data/Knowledge**: bộ sinh dữ liệu seed xác định (`data/generate.py`), schema & grants Postgres, Debezium CDC, Pipeline 5 bước Bronze/Silver/Gold + 28 contract + quarantine + OpenLineage, 2 DAG Airflow, Qdrant `docs` lọc vai trò, `mcp-data` & `mcp-knowledge`, bộ kiểm thử `verify_data.py` / `verify_lake.py` / `verify_read_tools.py` và báo cáo/đối soát phần Data (PR #2, #5, #7 và #8). |
+| **Nguyễn Văn Hiếu** | `2A202603746` | `lunaHieu` | **AI Engineering & Gateway/Tools**: LiteLLM gateway (`services/litellm/`), cấp virtual key & `object_permission` MCP, JWT/RBAC, `mcp-actions` (idempotent ERP write), `research-agent` (A2A), `agent-api` (bộ nhớ Postgres, LangGraph HITL, guardrails, rút gọn payload, Ollama/Qwen local & GPU profile) và các script `test_agent.py` / `benchmark_agent_latency.py` (PR #4). |
+| **Nguyễn Bình An** | `2A202603606` | `An041003` | **Platform & Integration**: khởi tạo repo, `infra/build_compose.py`, `compose.yaml`, `compose.low-memory.yaml`, `infra/orchestrate.py`, `sandbox-runner` cứng hóa, cấu hình Prometheus/SLO/Grafana/Langfuse, kiểm chứng volume mới 22 container, đối soát độc lập, alert `PipelineStalled`, biến thể/latency và tổng hợp báo cáo nhóm (PR #1, #3 và #6). |
