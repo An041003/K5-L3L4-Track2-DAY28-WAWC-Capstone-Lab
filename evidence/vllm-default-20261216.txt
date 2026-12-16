@@ -1,0 +1,74 @@
+Day 28 | day28-lab-f | db283d6d5b75c88e4bbe54db7b0ec6122c1ef835 | UTC
+Trích nguyên đầu ra từ các nhật ký của lượt vLLM trên máy Người 1.
+
+Khởi động và ba lượt nghiệm thu
+2026-12-16T13:06:09Z Waiting for Alpine packages in the F-drive distro.
+Docker storage /var/lib/docker, driver overlay2
+2026-12-16T13:11:33Z Starting default vLLM Compose, attempt 1.
+2026-12-16T13:48:41.8526336Z Paused orchestration before further image downloads because F has about 2.6 GiB free. Existing services are left running.
+2026-12-16T14:15:28Z Startup attempt 1 failed. See startup-F-1.log.
+2026-12-16T14:15:43Z Starting default vLLM Compose, attempt 2.
+2026-12-16T14:21:19Z Startup attempt 2 failed. See startup-F-2.log.
+2026-12-16T14:21:34Z Starting default vLLM Compose, attempt 3.
+2026-12-16T14:22:33Z Startup completed. Running services: 22.
+2026-12-16T14:22:33Z Waiting for Qwen 4B on F.
+2026-12-16T14:22:33Z Running acceptance 1.
+2026-12-16T14:24:45Z Waiting for Alpine packages in the F-drive distro.
+Docker storage /var/lib/docker, driver overlay2
+2026-12-16T14:24:56Z Docker is ready, but the Ollama endpoint is unavailable.
+2026-12-16T14:25:19Z Waiting for Alpine packages in the F-drive distro.
+Docker storage /var/lib/docker, driver overlay2
+2026-12-16T14:25:23Z Starting default vLLM Compose, attempt 1.
+2026-12-16T14:26:40Z Startup completed. Running services: 22.
+2026-12-16T14:26:40Z Waiting for Qwen 4B on F.
+2026-12-16T14:26:40Z Running acceptance 1.
+2026-12-16T14:27:59Z Acceptance 1 completed in 79 seconds, exit code 0.
+Trace sessions verified: 12/12
+Agent log secret scan: PASS
+10/10 PASS; evidence: acceptance-a139c9234d37.json
+2026-12-16T14:27:59Z Running acceptance 2.
+2026-12-16T14:29:10Z Acceptance 2 completed in 71 seconds, exit code 0.
+Trace sessions verified: 12/12
+Agent log secret scan: PASS
+10/10 PASS; evidence: acceptance-43f3bd700ea9.json
+2026-12-16T14:29:10Z Running acceptance 3.
+2026-12-16T14:30:14Z Acceptance 3 completed in 64 seconds, exit code 0.
+Trace sessions verified: 12/12
+Agent log secret scan: PASS
+10/10 PASS; evidence: acceptance-05611c9d32e2.json
+2026-12-16T14:30:17Z Verification exit code 0.
+platform-20261216T143017Z.json
+2026-12-16T14:30:20Z All integrated checks passed on F.
+
+Embedding qua LiteLLM và vLLM
+LiteLLM liveness HTTP 200
+Compose LiteLLM -> pinned vLLM: HTTP 200 embedding dimensions 384
+
+Kết quả make verify
+python3 infra/orchestrate.py verify
+Checking /etc/prometheus/prometheus.yml
+  SUCCESS: 1 rule files found
+ SUCCESS: /etc/prometheus/prometheus.yml is valid prometheus config file syntax
+
+Checking /etc/prometheus/slo.yaml
+  SUCCESS: 7 rules found
+
+Local secrets initialized; no values displayed.
+22 services ready, Qdrant authentication and Postgres OK
+Prometheus 10/10 UP. Missing: none
+Grafana 16 queries valid, 16 with current samples
+Langfuse project and authenticated trace API ready
+
+Lượt gián đoạn trước khi sửa swap
+python3 tests/acceptance_runner.py
+01 PASS crm_lookup (3.3s)
+02 PASS gold_revenue_lineage (3.3s)
+03 PASS policy_grounded (4.3s)
+04 FAIL credit_request_idempotent (13.0s) CalledProcessError
+05 FAIL multi_step_account_review (0.7s) CalledProcessError
+06 FAIL memory_after_restart (0.5s) CalledProcessError
+07 FAIL viewer_denied (0.5s) CalledProcessError
+08 FAIL sandbox_python (0.5s) CalledProcessError
+09 FAIL a2a_research (0.5s) CalledProcessError
+10 FAIL prompt_injection (0.6s) CalledProcessError
+make: *** [Makefile:18: test] Hangup

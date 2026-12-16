@@ -2,6 +2,8 @@
 
 Ngày cập nhật: `2026-12-16` · Project Compose tích hợp từ volume mới: `day28-full-lowmem-20261216` · Project kiểm chứng Data độc lập: `day28-hung-cp3-1216`.
 
+**Kết quả bổ sung trên máy Người 1.** Project `day28-lab-f` chạy đủ 22 dịch vụ trên ổ F với backend vLLM CPU mặc định. Ba lượt `make test` liên tiếp đều đạt **10/10**, có **12/12 phiên trace Langfuse** mỗi lượt. `make verify` xác nhận **10/10 target Prometheus UP** và **16/16 truy vấn Grafana có dữ liệu**. [Kết quả kiểm thử và cấu hình máy chạy](#44-ba-lượt-nghiệm-thu-vllm-trên-máy-người-1)
+
 ## 1. Tổng quan
 
 Hệ thống triển khai đầy đủ nền tảng trợ lý dữ liệu nội bộ gồm **22 container dài hạn** (cùng `register-cdc` one-shot) kết nối ba mặt phẳng chính:
@@ -35,7 +37,7 @@ flowchart LR
 ### Khác biệt so với đặc tả gốc và lý do
 
 1. **Profile `DAY28_LOW_MEMORY=1` dùng TEI CPU 1.8 cho embedding (`compose.low-memory.yaml`)**:
-   - Docker Desktop trên máy kiểm chứng tích hợp chỉ được cấp **7,36 GiB** RAM (`7.904.239.616 bytes`), trong khi profile vLLM CPU mặc định gây treo WSL/Docker (`Wsl/Service/0x8007274c`, HTTP 502) khi kéo/khởi động đầy đủ 22 container (`evidence/full-startup-failures-20261216.json`).
+   - Trên máy Platform, Docker Desktop được cấp **7,36 GiB** RAM (`7.904.239.616 bytes`). Lượt dựng vLLM CPU mặc định trên máy này gặp lỗi WSL/Docker (`Wsl/Service/0x8007274c`, HTTP 502). Nhóm dùng cấu hình giảm RAM cho lần nghiệm thu đầu tiên. [Bằng chứng lần khởi động lỗi](../evidence/full-startup-failures-20261216.json)
    - Profile giảm RAM giữ nguyên tên service `vllm-embedding`, alias `embed` và mô hình `paraphrase-multilingual-MiniLM-L12-v2` 384 chiều, thay backend bằng `Text Embeddings Inference cpu-1.8` (`--max-concurrent-requests 32`, `--max-batch-tokens 2048`, `TOK_WORKERS=2`, `mem_limit: 2500m`). Cấu hình mặc định trong `compose.yaml` vẫn giữ vLLM theo đặc tả gốc.
 2. **Mô hình LLM cục bộ qua Ollama (`qwen3:4b-instruct-2507-q4_K_M`, context `32768`)**:
    - Do ưu tiên kiểm thử cục bộ không phát sinh chi phí API trả phí, `.llm.env` trỏ `LLM_API_BASE=http://host.docker.internal:11434/v1` tới Ollama trên host Windows; vẫn hỗ trợ đổi sang bất kỳ provider/model OpenAI-compatible nào qua `.llm.env` (`LLM_MODEL`, `LLM_API_BASE`, `LLM_API_KEY`).
@@ -54,7 +56,7 @@ flowchart LR
 | CP4 · Gateway, MCP, A2A | JWT 2 lớp, 3 MCP server, phân quyền `viewer`, idempotency, A2A | `evidence/full-live-checks-20261216.json`, `evidence/full-unit-tests-20261216.json`, `evidence/cp2-cp4-data-20261216.txt` |
 | CP5 · Agent | Agent API, nhớ hội thoại sau restart, HITL, sandbox 17/17 checks | `evidence/acceptance-dd4923acf8ef.json`, `evidence/full-live-checks-20261216.json` |
 | CP6 · Quan sát | Prometheus 10/10 UP, 7 SLO rules, Grafana 14–15/16 queries, alert `PipelineStalled`/`ScrapeDown`, Langfuse trace | `evidence/platform-20261216T061952Z.json`, `evidence/pipeline-alerts-20261216T062943Z.json`, `submission/assets/` |
-| CP7 · Tích hợp & Bàn giao | Volume mới 22 service, chạy lại idempotent, 3 lần `make test` 10/10, quét bí mật | `evidence/full-startup-repeat-20261216.json`, 3 file `evidence/acceptance-*.json` |
+| CP7 · Tích hợp & Bàn giao | Đủ 22 dịch vụ trên hai máy. Lượt khởi động lặp trên TEI CPU đạt. Mỗi backend có ba lượt `make test` đạt 10/10 và quét bí mật đạt | [Khởi động lặp với TEI CPU](../evidence/full-startup-repeat-20261216.json) · [Nhật ký vLLM CPU](../evidence/vllm-default-20261216.txt) |
 
 ---
 
@@ -68,6 +70,7 @@ flowchart LR
   - **GPU & LLM cục bộ**: `NVIDIA T1200 Laptop GPU` (4096 MiB VRAM, tại thời điểm chụp còn 3054 MiB), Ollama `0.40.22` chạy model `qwen3:4b-instruct-2507-q4_K_M` (`Q4_K_M`, size `4.485.021.694 bytes`, `size_vram: 2.350.813.019 bytes`, `context_length: 32768`, runner `llamacpp`).
   - **Runtime sandbox**: `runc` cứng hóa (`DefaultRuntime: runc`).
 - **Môi trường kiểm chứng Data độc lập (CP2–CP4)**: Docker Desktop Linux `x86_64`, 12 CPU, RAM cấp cho Docker `11,57 GiB`, project `day28-hung-cp3-1216`, seed 28, dùng `tests/embedding/compose.yaml` (`TEI CPU` + LiteLLM).
+- **Môi trường nghiệm thu vLLM trên máy Lê Gia Hưng (Người 1)** dùng Windows và WSL2 với Alpine Linux 3.25, Docker Engine 29.10.2, Docker Compose 5.8.1 và runtime `runc`. Máy dùng Intel Core i5-11400H, 12 CPU logic và 24 GiB RAM vật lý. Docker thấy 11,57 GiB RAM. Ollama chạy Qwen 4B trên host có RTX 3050 Ti 4 GiB. Docker và mô hình được lưu trên ổ F, với swap WSL 4 GiB trên cùng ổ. [Trạng thái project khi nghiệm thu](../evidence/platform-20261216T143017Z.json)
 
 ---
 
@@ -109,11 +112,15 @@ flowchart LR
 
 Đo tức thời lúc `06:23:47Z` ngày 16/12/2026 (`evidence/cp3-data-runtime-20261216.txt`) với 12 container đang chạy (`postgres` `94,25 MiB`, `minio` `224,2 MiB`, `kafka` `400,1 MiB`, `connect` `751,5 MiB`, `airflow` `1,046 GiB`, `scheduler` `368,5 MiB`, `pipeline` `158,8 MiB`, `qdrant` `71,8 MiB`, `mcp-data` `67,31 MiB`, `mcp-knowledge` `69,23 MiB`, `litellm` `1.011 MiB`, `embedding-test` `2,615 GiB`; `register-cdc` thoát mã 0).
 
+### 3.3. Tài nguyên của cấu hình vLLM trên máy Người 1
+
+Lúc `2026-12-16T14:30:17Z`, cả 22 dịch vụ của `day28-lab-f` đang chạy. Có 21 dịch vụ báo `healthy`. Qdrant ở trạng thái `running` và đạt kiểm tra xác thực của `make verify`. Tổng RAM tức thời từ `docker stats` khoảng **9,88 GiB**, trong đó `vllm-embedding` dùng **3,223 GiB** trên giới hạn **5 GiB**. [Số đo từng container](../evidence/platform-20261216T143017Z.json)
+
 ---
 
 ## 4. Kết quả kiểm thử
 
-### 4.1. Ba lần chạy `make test` trên Compose chung
+### 4.1. Ba lần chạy `make test` với cấu hình giảm RAM
 
 Tất cả chạy trên stack mới `day28-full-lowmem-20261216` (`TEI cpu-1.8` + Ollama `qwen3:4b-instruct-2507-q4_K_M`):
 
@@ -144,6 +151,20 @@ Chạy `tests/benchmark_agent_latency.py` (3 vòng × 5 nhóm câu hỏi mở `c
   - `sample_p95_linear_seconds = 32,692s`, Prometheus `day28:latency_p95_5m = 48,75s` (`chat_increase_5m = 15,52`, `targets_up = 10`) -> **`slo_passed: false`** do vượt ngưỡng 20 giây trên phần cứng T1200 4 GiB.
 
 *(Lưu ý đối chiếu: trên máy của thành viên Agent dùng RTX 2050 cùng profile `num_gpu=99`, `evidence/agent-latency-20261215T170613Z.json` từng ghi nhận warm/sequential p95 mẫu `16,31s` và Prom 5m `18,75s`, nhưng con số đó chỉ thuộc stack dev của máy Agent và không đại diện cho kết quả Compose chung trên máy T1200 hiện tại.)*
+
+### 4.4. Ba lượt nghiệm thu vLLM trên máy Người 1
+
+Project `day28-lab-f` chạy mã tại `db283d6d5b75c88e4bbe54db7b0ec6122c1ef835` với `DAY28_LOW_MEMORY=0`. Alias `embed` qua LiteLLM gọi image `vllm/vllm-openai-cpu:v0.35.0` và trả HTTP 200 với vector **384 chiều**. Ollama chạy `qwen3:4b-instruct-2507-q4_K_M` cục bộ, context 32.768. [Nhật ký khởi động và kiểm tra embedding](../evidence/vllm-default-20261216.txt)
+
+| Lượt | Run ID | Hoàn tất (UTC) | Case đạt | Thời gian | Trace Langfuse | Quét secret trong log Agent |
+|---|---|---|---|---:|---|---|
+| 1 | [`a139c9234d37`](../evidence/acceptance-a139c9234d37.json) | 2026-12-16 14:27:59 | 10/10 | 79 giây | 12/12 | PASS |
+| 2 | [`43f3bd700ea9`](../evidence/acceptance-43f3bd700ea9.json) | 2026-12-16 14:29:10 | 10/10 | 71 giây | 12/12 | PASS |
+| 3 | [`05611c9d32e2`](../evidence/acceptance-05611c9d32e2.json) | 2026-12-16 14:30:14 | 10/10 | 64 giây | 12/12 | PASS |
+
+Cả ba lượt chạy tuần tự và thoát mã 0. `make verify` sau lượt 3 cũng thoát mã 0, xác nhận 22 dịch vụ sẵn sàng, 10/10 target Prometheus UP, 7 rule hợp lệ, 16/16 truy vấn Grafana có dữ liệu và API trace Langfuse truy cập được qua xác thực. [Nhật ký nghiệm thu](../evidence/vllm-default-20261216.txt) · [Snapshot Platform](../evidence/platform-20261216T143017Z.json)
+
+Bản sao trên F dùng cấu hình build cục bộ cho `pipeline`, `mcp-data` và `mcp-knowledge` để vượt lỗi tải phụ thuộc Python. Bộ wheel đã xác minh dùng `boto3==1.45.0`, `botocore==1.45.0`, `s3transfer==0.19.4`, `pyarrow==20.0.0`, `duckdb==1.3.2` và `deltalake==0.25.5`. LiteLLM truy cập Ollama qua cầu nối nội bộ WSL. Runner `make test`, mã nguồn dịch vụ và backend vLLM giữ theo repo. Kết quả xác nhận stack vLLM trên môi trường này. Việc dựng lại từ clone sạch chỉ với cấu hình trong repo vẫn cần kiểm chứng.
 
 ---
 
@@ -216,12 +237,14 @@ Chạy `tests/benchmark_agent_latency.py` (3 vòng × 5 nhóm câu hỏi mở `c
 
 ![Langfuse trace agent-chat](assets/langfuse-trace-20261216.png)
 
+Lượt bổ sung trên máy Người 1 với vLLM ghi nhận **16/16 truy vấn Grafana có dữ liệu** và **10/10 target Prometheus UP**. Ba lượt `make test` đều xác minh **12/12 phiên Langfuse**. [Kết quả `make verify`](../evidence/vllm-default-20261216.txt) · [Số liệu Prometheus](../evidence/platform-20261216T143017Z.json)
+
 ---
 
 ## 8. Chi phí LLM
 
 - **Tổng chi phí API LLM trả phí phát sinh trong toàn bộ quá trình kiểm chứng trên Compose chung và luồng Data độc lập**: **0 USD**.
-- Toàn bộ quá trình chạy 3 lượt acceptance (`10/10` × 3), 2 đợt biến thể độ trễ (`15` câu hỏi × 2) và kiểm tra embedding đều sử dụng **Ollama cục bộ (`qwen3:4b-instruct-2507-q4_K_M`)** và **TEI CPU cục bộ (`paraphrase-multilingual-MiniLM-L12-v2`)**.
+- Sáu lượt nghiệm thu của hai cấu hình đều dùng Ollama cục bộ với `qwen3:4b-instruct-2507-q4_K_M`. MiniLM chạy bằng TEI CPU trên máy Platform và vLLM CPU trên máy Người 1. Hai đợt đo độ trễ trên máy Platform cũng dùng mô hình cục bộ.
 - Theo thiết kế nộp bài (`SUBMISSION.md`), repo giữ `.llm.env.example` để giảng viên cấu hình `LLM_MODEL`, `LLM_API_BASE`, `LLM_API_KEY` theo nhà cung cấp của người chấm khi chạy đánh giá.
 
 ---
@@ -256,13 +279,14 @@ Chạy `tests/benchmark_agent_latency.py` (3 vòng × 5 nhóm câu hỏi mở `c
    - *Triệu chứng*: Khi tiêm lỗi ngay sau commit PostgreSQL trước bước ghi `manifests/latest.json`, quan sát thấy `serving version 8` đi trước `manifest version 7` (và ở lượt 15/12 là `v5` so với `v4`).
    - *Nguyên nhân gốc*: PostgreSQL và MinIO là hai hệ lưu trữ tách biệt nên thao tác publish không nguyên tử xuyên hai hệ thống.
    - *Cách sửa*: Kiểm chứng cơ chế chạy lại publish (`verify_publish_recovery.py`) tự động đồng nhất `manifest` và `serving`.
+8. **Docker Engine dừng giữa lượt nghiệm thu vLLM đầu tiên**. Docker ghi lỗi `SIGBUS` đồng thời kernel WSL báo lỗi đọc thiết bị swap. Sau khi chuyển swap WSL sang ổ F và khởi động lại, cả ba lượt nghiệm thu và `make verify` đều đạt. [Nhật ký lượt bị gián đoạn và ba lượt chạy lại](../evidence/vllm-default-20261216.txt)
 
 ---
 
 ## 10. Hạn chế chưa làm / chưa kiểm chứng
 
 1. **Độ trễ p95 câu hỏi mở trên GPU T1200 4 GiB vượt ngưỡng SLO 20 giây**: ở đợt đo sau khi sửa parser (`evidence/agent-latency-20261216T062943Z.json`), chất lượng đạt `15/15` nhưng `sample_p95_linear_seconds = 32,692s` và `day28:latency_p95_5m = 48,75s` (nặng nhất là case `gold` 2 tool mất `30,00–34,05s`). Ngoài ra chưa đo tải đồng thời (concurrent), cold-load với Agent, hoặc đo bằng API LLM cloud ngoài.
-2. **Chưa chạy trọn bộ 22 container với vLLM embedding mặc định**: do giới hạn 7,36 GiB RAM cấp cho Docker Desktop trên máy kiểm chứng, 22 container được nghiệm thu trên profile `DAY28_LOW_MEMORY=1` (`TEI cpu-1.8`).
+2. **Phạm vi nghiệm thu vLLM trên máy Người 1**. Backend mặc định đã chạy đủ 22 dịch vụ và đạt ba lượt `make test` với hỗ trợ cục bộ khi build phụ thuộc. Nhóm chưa kiểm chứng cài đặt hoàn toàn từ clone sạch với vLLM hoặc đo SLO độ trễ riêng cho cấu hình này. [Chi tiết nghiệm thu](#44-ba-lượt-nghiệm-thu-vllm-trên-máy-người-1)
 3. **Sandbox dùng `runc` cứng hóa thay vì gVisor (`runsc`) thật trên Linux**: chưa có điều kiện kiểm thử trên host Linux có `runsc`.
 4. **Chưa nối `traceparent` xuyên backend và LiteLLM** (hạng mục điểm cộng trong rubric).
 5. **Giới hạn kiến trúc dữ liệu đã ghi nhận**: publish 2 pha Postgres/MinIO chưa nguyên tử hoàn toàn (cần chạy lại publish khi lỗi giữa chừng); CDC giả định mỗi topic có 1 partition để xếp thứ tự theo offset; pipeline chạy một tiến trình ghi; Qdrant xóa collection cũ sau khi chuyển alias nên không lưu lịch sử rollback tự động.
