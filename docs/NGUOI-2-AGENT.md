@@ -1,5 +1,8 @@
 # Người 2 · AI Engineering
 
+> Tích hợp ngày 16/12/2026: dùng `make up` tại repo gốc cho Compose chung. Profile `DAY28_LOW_MEMORY=1` đã kiểm chứng với TEI CPU trên máy T1200; mặc định vẫn là vLLM. `services/start_ollama.ps1` mặc định lưu model dưới `.work/ollama-models`, giải quyết junction Windows và tự chọn backend Ollama; thêm `-Vulkan` khi cần profile Vulkan. Đường E: và Compose dev bên dưới là hướng dẫn lịch sử trên máy Hiếu. Kết quả chung nằm trong [báo cáo nhóm](../submission/REPORT.md).
+
+
 Agent và Research gọi alias `llm` qua LiteLLM. Cấu hình phát triển mặc định dùng Ollama trên Windows với `qwen3:4b-instruct-2507-q4_K_M` (không thinking; giữ `qwen3:4b` Thinking-2507 trong `E:\OllamaModels` để rollback qua `LLM_MODEL=openai/qwen3:4b`), không có dự phòng trả phí. Alias `embed` dùng MiniLM đa ngôn ngữ 384 chiều. Compose riêng dùng TEI CPU theo bản thử Data. Khi ghép với Platform, dùng máy chủ vLLM của Platform cùng đường dẫn. Không chạy hai gateway cùng lúc.
 
 ## Chạy trên Docker Desktop

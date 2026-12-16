@@ -59,16 +59,26 @@ CDC từ chối topic nhiều partition trước khi đọc. Silver xếp thứ 
 
 Qdrant chuyển alias sau khi ghi đủ snapshot rồi xóa collection cũ. Không giữ lịch sử rollback sau cleanup. Phục hồi phiên bản cũ cần chạy lại tài liệu nguồn tương ứng.
 
-## Còn chờ Agent
+## Trạng thái trước khi ghép Agent (lịch sử ngày 15/12)
 
-Cần services/litellm/config.yaml của nhóm với alias llm và embed, MCP Actions, Research Agent và Agent API. Gateway của data-embed chỉ phục vụ kiểm thử. Nghiệm thu còn cần 10/10 target, ít nhất 12 panel có lưu lượng, trace tool và ba lượt acceptance.
+Tại thời điểm kiểm tra Data riêng, còn chờ services/litellm/config.yaml với alias llm và embed, MCP Actions, Research Agent và Agent API. Các thành phần này đã được ghép ở lượt 16/12 bên dưới. Gateway của data-embed chỉ phục vụ kiểm thử. Nghiệm thu còn cần 10/10 target, ít nhất 12 panel có lưu lượng, trace tool và ba lượt acceptance.
 
 
 LiteLLM v1.111.0 yêu cầu quyền proxy admin cho metrics. Virtual key embed và key hạn chế model đều bị từ chối HTTP 401 khi scrape. Gateway thử dùng litellm_settings.require_auth_for_metrics_endpoint=false theo tài liệu LiteLLM, chỉ bỏ auth của đường metrics. API embedding vẫn cần virtual key. Agent cần áp dụng cấu hình tương ứng hoặc cung cấp endpoint metrics nội bộ riêng khi ghép gateway chính thức.
 
 
-## K?t qu? ki?m tra ng?y 15/12/2026
+## Kết quả kiểm tra ngày 15/12/2026
 
-[Evidence t?ch h?p](../evidence/data-platform-integration.json) l?u output th?c t? v? snapshot t?ng l??t. Ba test g?c Data, ba regression test t?ch h?p v? 14 test Platform ??u ??t. ?? x?c nh?n CDC replay, contract 422, s?a r?i publish, delete, b?y tool MCP v? b? l?c vai tr?. Qdrant c? 43 ? 44 ? 43 ?i?m qua th? th?m v? x?a, replay kh?ng ??i. Hai virtual key ch? th?y alias embed, embedding qua LiteLLM tr? 384 chi?u. Airflow standalone bootstrap hai l?n th?nh c?ng.
+[Evidence tích hợp](../evidence/data-platform-integration.json) ghi các lượt Data/Platform trước khi ghép Agent. Các lượt đó đạt ba test Data gốc, ba regression tích hợp và 14 test Platform. CDC đã kiểm replay, contract 422, sửa rồi publish, delete và bảy tool MCP. Qdrant đã kiểm thêm/xóa/replay 43 → 44 → 43 điểm.
 
-L??t embedding c? 6/10 target UP v? 7 panel c? series. Airflow, Connect v? Kafka ?? ???c d?ng trong l??t n?y ?? ?? RAM. Tr??c ?? l??t CDC c? Airflow v? scheduler healthy, data-check ch?y l?i th?nh c?ng tr?n c?ng volume. Ch?a ch?y acceptance h?i tho?i do c?n ch? Agent. H?n ch? publish xuy?n PostgreSQL/MinIO ?? ???c t?i hi?n v? ph?c h?i b?ng replay, ch?a thay ??i thi?t k? giao d?ch.
+Lượt embedding trước đó có 6/10 target UP và 7 panel có series. Đây là bằng chứng theo thời điểm 15/12, không đại diện cho nghiệm thu đầy đủ sau khi ghép Agent.
+
+## Cấu hình chung sau khi ghép Agent ngày 16/12/2026
+
+Gateway chính thức dùng LLM_MODEL, LLM_API_BASE và LLM_API_KEY trong .llm.env. Model và quản trị vẫn cần key. Endpoint metrics chỉ xuất telemetry trong mạng quan sát và cổng localhost, đã chọn require_auth_for_metrics_endpoint=false để Prometheus không cần giữ master key.
+
+Langfuse web và worker bind HOSTNAME=0.0.0.0 trong container, cổng host vẫn chỉ localhost. Dashboard ghép metric Data và Actions.
+
+Profile tùy chọn DAY28_LOW_MEMORY=1 ghép compose.low-memory.yaml, dùng TEI CPU 1.8 với cùng model MiniLM 384 chiều và alias embed. Lượt vLLM đầy đủ trước đó gặp Docker/WSL timeout và HTTP 502 trên VM 7,36 GiB. TEI được giới hạn 2 tokenization worker và batch token 2048, sau khi cấu hình mặc định 16 worker bị exit 137 trong giới hạn 1,5 GiB. Profile mới cho phép tối đa 2,5 GiB, không thay đổi các dịch vụ nghiệp vụ. Theo SERVICES.md, backend embedding OpenAI-compatible thay thế được phép nếu ghi rõ trong báo cáo. Mặc định Compose vẫn giữ vLLM.
+
+Dùng COMPOSE_PROJECT_NAME để chạy thử trên volume riêng. Không ghép Compose dev của Data và Agent vào volume dùng cho Compose chung.

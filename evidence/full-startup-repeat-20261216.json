@@ -1,0 +1,232 @@
+{
+  "started": "2026-12-16T06:10:01.257048+00:00",
+  "seconds": 81.47,
+  "exit_code": 0,
+  "project": "day28-full-lowmem-20261216",
+  "backend": "TEI cpu-1.8",
+  "before_services": [
+    {
+      "service": "agent-api",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "airflow",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "airflow-scheduler",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "clickhouse",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "connect",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "grafana",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "kafka",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "langfuse-web",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "langfuse-worker",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "litellm",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "mcp-actions",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "mcp-data",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "mcp-knowledge",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "minio",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "pipeline",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "postgres",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "prometheus",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "qdrant",
+      "state": "running",
+      "health": ""
+    },
+    {
+      "service": "redis",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "research-agent",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "sandbox-runner",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "vllm-embedding",
+      "state": "running",
+      "health": "healthy"
+    }
+  ],
+  "after_services": [
+    {
+      "service": "agent-api",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "airflow",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "airflow-scheduler",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "clickhouse",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "connect",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "grafana",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "kafka",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "langfuse-web",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "langfuse-worker",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "litellm",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "mcp-actions",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "mcp-data",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "mcp-knowledge",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "minio",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "pipeline",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "postgres",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "prometheus",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "qdrant",
+      "state": "running",
+      "health": ""
+    },
+    {
+      "service": "redis",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "research-agent",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "sandbox-runner",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "vllm-embedding",
+      "state": "running",
+      "health": "healthy"
+    }
+  ],
+  "secrets_unchanged": true
+}

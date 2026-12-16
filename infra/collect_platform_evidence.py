@@ -1,6 +1,7 @@
 """Collect live metadata, not container env/logs. Run after make up."""
 
 import json
+import os
 import subprocess
 import urllib.request
 from datetime import datetime, timezone
@@ -38,6 +39,8 @@ def main():
     rules = query("/api/v1/rules")["groups"]
     report = {
         "timestamp": now.isoformat(),
+        "compose_project": os.getenv("COMPOSE_PROJECT_NAME","vin-day28"),
+        "low_memory_profile": os.getenv("DAY28_LOW_MEMORY")=="1",
         "containers": safe,
         "docker_stats": [json.loads(x) for x in stats.splitlines() if x.strip()],
         "targets": [

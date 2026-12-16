@@ -1,0 +1,23 @@
+{
+  "timestamp": "2026-12-16T06:23:21.445006+00:00",
+  "oracle": "Independent Python row reduction, no transforms.FACTS_SQL",
+  "accounts": 200,
+  "orders": 2000,
+  "requests": 303,
+  "regions": 8,
+  "manifest": {
+    "gold_version": 9,
+    "region_version": 9,
+    "bronze_version": 10,
+    "published_at": "2026-12-16T06:15:45.234316+00:00",
+    "cdc_delay": 3.269343137741089
+  },
+  "silver_versions": {
+    "accounts": 10,
+    "orders": 10,
+    "credit_requests": 10
+  },
+  "gold_matches_silver": true,
+  "serving_matches_gold": true,
+  "regions_match": true
+}

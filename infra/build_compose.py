@@ -654,6 +654,9 @@ S["airflow-scheduler"]["environment"].update(AIRFLOW__SCHEDULER__PARSING_PROCESS
 S["prometheus"]["volumes"].append("./.work/metrics-token:/run/secrets/metrics-token:ro")
 
 
+S["langfuse-web"]["environment"]["HOSTNAME"] = "0.0.0.0"
+S["langfuse-worker"]["environment"]["HOSTNAME"] = "0.0.0.0"
+
 names = [
     "pg-data",
     "kafka-data",

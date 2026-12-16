@@ -4,7 +4,7 @@ Nhánh `feat/platform` cung cấp hạ tầng, Sandbox Runner, observability và
 
 ## Kiểm tra Data tích hợp
 
-Chạy make data-check, make data-verify rồi make data-stop để kiểm Data thực tế trên project và volume riêng. Xem [hợp đồng tích hợp](docs/PLATFORM-INTEGRATION.md) để kiểm CDC và embedding qua gateway thử. make up vẫn chờ module Agent trước khi dựng toàn bộ.
+Chạy make data-check, make data-verify rồi make data-stop để kiểm Data thực tế trên project và volume riêng. Xem [hợp đồng tích hợp](docs/PLATFORM-INTEGRATION.md) để kiểm CDC và embedding qua gateway thử. Agent đã được ghép. Compose chung đã chạy đầy đủ ngày 16/12/2026; dùng [quickstart nhóm](README.md) và xem [báo cáo thực tế](submission/REPORT.md).
 
 ## Kiểm tra độc lập
 

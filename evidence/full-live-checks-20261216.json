@@ -1,0 +1,12 @@
+{
+  "collected_at": "2026-12-16T06:20:37.118189+00:00",
+  "project": "day28-full-lowmem-20261216",
+  "outputs": {
+    "cdc": "UTC 2026-12-16T06:15:13.445380+00:00 run verify-23f93e5517cb4753a24ea90358289dff\r\nConnector and task RUNNING\r\nSnapshot 200 accounts; Delta versions/rows {'bronze/cdc': {'version': 3, 'rows': 2503}, 'bronze/documents': {'version': 0, 'rows': 1}, 'silver/documents': {'version': 0, 'rows': 43}, 'silver/accounts': {'version': 3, 'rows': 200}, 'silver/orders': {'version': 3, 'rows': 2000}, 'silver/credit_requests': {'version': 3, 'rows': 303}, 'gold/account_facts': {'version': 3, 'rows': 200}, 'gold/region_summary': {'version': 3, 'rows': 8}}\r\nReplay retained Bronze rows and Gold version 3\r\nContract credit_cap -> HTTP 422; published version retained 4\r\nCorrection published 5\r\nDelete removed account from published Gold and serving; lineage ['COMPLETE', 'FAIL', 'START']\r\n",
+    "publish_recovery": "Injected manifest failure after PostgreSQL commit\r\nObserved consistency window: serving version 8, manifest version 7\r\nPASS publish replay reconciled manifest and serving after injected failure\r\n",
+    "documents": "PASS docs add/delete/replay 43 -> 44 -> 43; alias restored, obsolete snapshots removed\r\n",
+    "read_tools": "5 MCP Data tools passed; account=C-1926, gold_version=9; viewer denied ERP\r\n2 MCP Knowledge tools passed; role and category filters; semantic results ['DOC-CREDIT-05', 'DOC-CREDIT-01', 'DOC-AGENT-01', 'DOC-DATA-02']\r\n",
+    "sandbox": "python tests/platform/sandbox_smoke.py\r\nPASS anonymous probe rejected\r\nPASS anonymous run rejected\r\nPASS caller options rejected\r\nPASS empty code rejected\r\nPASS oversized code rejected\r\nPASS math\r\nPASS runtime runc\r\nPASS nonroot\r\nPASS read-only root\r\nPASS no external interface\r\nPASS network unavailable\r\nPASS output capped\r\nPASS one temporary container\r\nPASS isolation flags\r\nPASS resource limits\r\nPASS timeout\r\nPASS cleanup\r\n",
+    "verify": "python infra/orchestrate.py verify\r\nChecking /etc/prometheus/prometheus.yml\r\n  SUCCESS: 1 rule files found\r\n SUCCESS: /etc/prometheus/prometheus.yml is valid prometheus config file syntax\r\n\r\nChecking /etc/prometheus/slo.yaml\r\n  SUCCESS: 7 rules found\r\n\r\nLocal secrets initialized; no values displayed.\r\n22 services ready, Qdrant authentication and Postgres OK\r\nPrometheus 10/10 UP. Missing: none\r\nGrafana 16 queries valid, 15 with current samples\r\nLangfuse project and authenticated trace API ready\r\n"
+  }
+}

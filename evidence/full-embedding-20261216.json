@@ -1,0 +1,15 @@
+{
+  "timestamp": "2026-12-16T06:10:31.068068+00:00",
+  "backend": "TEI cpu-1.8",
+  "route": "LiteLLM alias embed",
+  "batch_size": 16,
+  "dimensions": 384,
+  "usage": {
+    "completion_tokens": 0,
+    "prompt_tokens": 410,
+    "total_tokens": 410,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": null
+  },
+  "finite_nonzero": true
+}
