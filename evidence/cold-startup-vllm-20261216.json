@@ -1,0 +1,435 @@
+{
+  "checkout": {
+    "commit": "7e1d71d640fe0bfcc60d6566701f80a7b2286dc3",
+    "drive": "F:",
+    "compose_project": "day28-cold-7e1d71d",
+    "compose_override": false,
+    "low_memory_profile": false,
+    "docker_storage": "New data-root on WSL ext4 VHDX stored on F:",
+    "docker_initial": {
+      "Images": 0,
+      "Containers": 0,
+      "Local Volumes": 0,
+      "Build Cache": 0
+    },
+    "embedding_model_cache": "Empty at the start; downloaded by make up and validated against the pinned SHA-256.",
+    "ollama_cache": "Separate empty model directory and separate Ollama process; Qwen model downloaded before acceptance.",
+    "preinstalled_tools": [
+      "WSL",
+      "Docker Engine",
+      "Docker Compose",
+      "Ollama",
+      "Git",
+      "GNU Make",
+      "Python"
+    ]
+  },
+  "wsl_dns_preflight": "WSL default resolver: at least one preflight name lookup timed out or failed",
+  "dns_used": "1.1.1.1 bound inside the isolated run's mount namespace; default WSL DNS unchanged",
+  "commands": [
+    "make up",
+    "make test",
+    "make up",
+    "make verify"
+  ],
+  "exit_code": 0,
+  "duration_seconds": 4240,
+  "selected_output": [
+    "Commit: 7e1d71d640fe0bfcc60d6566701f80a7b2286dc3",
+    "Compose project: day28-cold-7e1d71d",
+    "Docker engine: 29.10.2 / overlay2",
+    "Docker Compose: 5.8.1",
+    "Images: 0",
+    "Containers: 0",
+    "Local Volumes: 0",
+    "Build Cache: 0",
+    "Embedding model directory: absent",
+    "Compose overrides: absent",
+    "Resolver: 1.1.1.1 in private WSL mount namespace",
+    "UTC start: 2026-12-16T15:39:28Z",
+    "python3 infra/orchestrate.py up",
+    "Downloading config.json",
+    "Downloading 1_Pooling/config.json",
+    "Downloading config_sentence_transformers.json",
+    "Downloading modules.json",
+    "Downloading sentence_bert_config.json",
+    "Downloading sentencepiece.bpe.model",
+    "Downloading special_tokens_map.json",
+    "Downloading tokenizer.json",
+    "Downloading tokenizer_config.json",
+    "Downloading unigram.json",
+    "Downloading model.safetensors",
+    "Embedding ready (384 dimensions, weights SHA256 verified).",
+    "Digest: sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db",
+    "Status: Downloaded newer image for python:3.12.10-slim",
+    "python3 tests/acceptance_runner.py",
+    "Trace sessions verified: 12/12",
+    "Agent log secret scan: PASS",
+    "10/10 PASS; evidence: acceptance-e9b932c7f953.json",
+    "make up && make test exit code: 0",
+    "UTC end: 2026-12-16T16:50:08Z"
+  ],
+  "registry_and_build": {
+    "compose_images_downloaded": [
+      "apache/kafka:3.9.1",
+      "bitnamilegacy/minio:2025.7.23-debian-12-r3",
+      "clickhouse/clickhouse-server:25.8.33.6-alpine",
+      "ghcr.io/berriai/litellm:v1.111.0",
+      "grafana/grafana:12.1.1",
+      "langfuse/langfuse-worker:3.227.1",
+      "langfuse/langfuse:3.227.1",
+      "pgvector/pgvector:pg16",
+      "prom/prometheus:v3.5.0",
+      "qdrant/qdrant:v1.20.3",
+      "quay.io/debezium/connect:3.2.0.Final",
+      "redis:7.2.11-alpine",
+      "vllm/vllm-openai-cpu:v0.35.0"
+    ],
+    "build_packages_installed": true,
+    "unexpected_eof_retries": 2
+  },
+  "embedding_sha256": "eaa086f0ffee582aeb45b36e34cdd1fe2d6de2bef61f8a559a1bbc9bd955917b",
+  "ollama_pull_summary": [
+    "Model entries before cold pull: 0",
+    "ollama pull exit code: 0"
+  ],
+  "ollama_model": {
+    "name": "qwen3:4b-instruct-2507-q4_K_M",
+    "size": 2497293803,
+    "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+  },
+  "acceptance_file": "acceptance-e9b932c7f953.json",
+  "repeat_make_up_exit_code": 0,
+  "verify_exit_code": 0,
+  "selected_verify_output": [
+    "22 services ready, Qdrant authentication and Postgres OK",
+    "Prometheus 10/10 UP. Missing: none",
+    "Grafana 16 queries valid, 16 with current samples",
+    "Langfuse project and authenticated trace API ready"
+  ],
+  "platform_file": "platform-20261216T165115Z.json",
+  "before_repeat": {
+    "utc": "2026-12-16T16:50:16.348869+00:00",
+    "services": {
+      "agent-api": {
+        "memory_limit_bytes": 536870912,
+        "host_ports": [
+          "127.0.0.1:28101"
+        ],
+        "health": "healthy"
+      },
+      "airflow": {
+        "memory_limit_bytes": 1887436800,
+        "host_ports": [
+          "127.0.0.1:28102"
+        ],
+        "health": "healthy"
+      },
+      "airflow-scheduler": {
+        "memory_limit_bytes": 1887436800,
+        "host_ports": [],
+        "health": "healthy"
+      },
+      "clickhouse": {
+        "memory_limit_bytes": 1572864000,
+        "host_ports": [],
+        "health": "healthy"
+      },
+      "connect": {
+        "memory_limit_bytes": 1363148800,
+        "host_ports": [
+          "127.0.0.1:28115"
+        ],
+        "health": "healthy"
+      },
+      "grafana": {
+        "memory_limit_bytes": 536870912,
+        "host_ports": [
+          "127.0.0.1:28105"
+        ],
+        "health": "healthy"
+      },
+      "kafka": {
+        "memory_limit_bytes": 1258291200,
+        "host_ports": [],
+        "health": "healthy"
+      },
+      "langfuse-web": {
+        "memory_limit_bytes": 2147483648,
+        "host_ports": [
+          "127.0.0.1:28109"
+        ],
+        "health": "healthy"
+      },
+      "langfuse-worker": {
+        "memory_limit_bytes": 1572864000,
+        "host_ports": [],
+        "health": "healthy"
+      },
+      "litellm": {
+        "memory_limit_bytes": 2147483648,
+        "host_ports": [
+          "127.0.0.1:28108"
+        ],
+        "health": "healthy"
+      },
+      "mcp-actions": {
+        "memory_limit_bytes": 402653184,
+        "host_ports": [
+          "127.0.0.1:28114"
+        ],
+        "health": "healthy"
+      },
+      "mcp-data": {
+        "memory_limit_bytes": 402653184,
+        "host_ports": [
+          "127.0.0.1:28112"
+        ],
+        "health": "healthy"
+      },
+      "mcp-knowledge": {
+        "memory_limit_bytes": 402653184,
+        "host_ports": [
+          "127.0.0.1:28113"
+        ],
+        "health": "healthy"
+      },
+      "minio": {
+        "memory_limit_bytes": 838860800,
+        "host_ports": [
+          "127.0.0.1:28103",
+          "127.0.0.1:28104"
+        ],
+        "health": "healthy"
+      },
+      "pipeline": {
+        "memory_limit_bytes": 2147483648,
+        "host_ports": [
+          "127.0.0.1:28116"
+        ],
+        "health": "healthy"
+      },
+      "postgres": {
+        "memory_limit_bytes": 1073741824,
+        "host_ports": [],
+        "health": "healthy"
+      },
+      "prometheus": {
+        "memory_limit_bytes": 536870912,
+        "host_ports": [
+          "127.0.0.1:28106"
+        ],
+        "health": "healthy"
+      },
+      "qdrant": {
+        "memory_limit_bytes": 1073741824,
+        "host_ports": [
+          "127.0.0.1:28107"
+        ],
+        "health": null
+      },
+      "redis": {
+        "memory_limit_bytes": 268435456,
+        "host_ports": [],
+        "health": "healthy"
+      },
+      "research-agent": {
+        "memory_limit_bytes": 402653184,
+        "host_ports": [
+          "127.0.0.1:28111"
+        ],
+        "health": "healthy"
+      },
+      "sandbox-runner": {
+        "memory_limit_bytes": 402653184,
+        "host_ports": [],
+        "health": "healthy"
+      },
+      "vllm-embedding": {
+        "memory_limit_bytes": 5368709120,
+        "host_ports": [],
+        "health": "healthy"
+      }
+    },
+    "volumes": [
+      "day28-cold-7e1d71d_airflow-logs",
+      "day28-cold-7e1d71d_clickhouse-data",
+      "day28-cold-7e1d71d_grafana-data",
+      "day28-cold-7e1d71d_kafka-data",
+      "day28-cold-7e1d71d_minio-data",
+      "day28-cold-7e1d71d_pg-data",
+      "day28-cold-7e1d71d_prom-data",
+      "day28-cold-7e1d71d_qdrant-data",
+      "day28-cold-7e1d71d_redis-data"
+    ],
+    "postgres_row_counts": {
+      "crm_accounts": 200,
+      "erp_credit_requests": 301
+    }
+  },
+  "after_repeat": {
+    "utc": "2026-12-16T16:51:14.374231+00:00",
+    "services": {
+      "agent-api": {
+        "memory_limit_bytes": 536870912,
+        "host_ports": [
+          "127.0.0.1:28101"
+        ],
+        "health": "healthy"
+      },
+      "airflow": {
+        "memory_limit_bytes": 1887436800,
+        "host_ports": [
+          "127.0.0.1:28102"
+        ],
+        "health": "healthy"
+      },
+      "airflow-scheduler": {
+        "memory_limit_bytes": 1887436800,
+        "host_ports": [],
+        "health": "healthy"
+      },
+      "clickhouse": {
+        "memory_limit_bytes": 1572864000,
+        "host_ports": [],
+        "health": "healthy"
+      },
+      "connect": {
+        "memory_limit_bytes": 1363148800,
+        "host_ports": [
+          "127.0.0.1:28115"
+        ],
+        "health": "healthy"
+      },
+      "grafana": {
+        "memory_limit_bytes": 536870912,
+        "host_ports": [
+          "127.0.0.1:28105"
+        ],
+        "health": "healthy"
+      },
+      "kafka": {
+        "memory_limit_bytes": 1258291200,
+        "host_ports": [],
+        "health": "healthy"
+      },
+      "langfuse-web": {
+        "memory_limit_bytes": 2147483648,
+        "host_ports": [
+          "127.0.0.1:28109"
+        ],
+        "health": "healthy"
+      },
+      "langfuse-worker": {
+        "memory_limit_bytes": 1572864000,
+        "host_ports": [],
+        "health": "healthy"
+      },
+      "litellm": {
+        "memory_limit_bytes": 2147483648,
+        "host_ports": [
+          "127.0.0.1:28108"
+        ],
+        "health": "healthy"
+      },
+      "mcp-actions": {
+        "memory_limit_bytes": 402653184,
+        "host_ports": [
+          "127.0.0.1:28114"
+        ],
+        "health": "healthy"
+      },
+      "mcp-data": {
+        "memory_limit_bytes": 402653184,
+        "host_ports": [
+          "127.0.0.1:28112"
+        ],
+        "health": "healthy"
+      },
+      "mcp-knowledge": {
+        "memory_limit_bytes": 402653184,
+        "host_ports": [
+          "127.0.0.1:28113"
+        ],
+        "health": "healthy"
+      },
+      "minio": {
+        "memory_limit_bytes": 838860800,
+        "host_ports": [
+          "127.0.0.1:28103",
+          "127.0.0.1:28104"
+        ],
+        "health": "healthy"
+      },
+      "pipeline": {
+        "memory_limit_bytes": 2147483648,
+        "host_ports": [
+          "127.0.0.1:28116"
+        ],
+        "health": "healthy"
+      },
+      "postgres": {
+        "memory_limit_bytes": 1073741824,
+        "host_ports": [],
+        "health": "healthy"
+      },
+      "prometheus": {
+        "memory_limit_bytes": 536870912,
+        "host_ports": [
+          "127.0.0.1:28106"
+        ],
+        "health": "healthy"
+      },
+      "qdrant": {
+        "memory_limit_bytes": 1073741824,
+        "host_ports": [
+          "127.0.0.1:28107"
+        ],
+        "health": null
+      },
+      "redis": {
+        "memory_limit_bytes": 268435456,
+        "host_ports": [],
+        "health": "healthy"
+      },
+      "research-agent": {
+        "memory_limit_bytes": 402653184,
+        "host_ports": [
+          "127.0.0.1:28111"
+        ],
+        "health": "healthy"
+      },
+      "sandbox-runner": {
+        "memory_limit_bytes": 402653184,
+        "host_ports": [],
+        "health": "healthy"
+      },
+      "vllm-embedding": {
+        "memory_limit_bytes": 5368709120,
+        "host_ports": [],
+        "health": "healthy"
+      }
+    },
+    "volumes": [
+      "day28-cold-7e1d71d_airflow-logs",
+      "day28-cold-7e1d71d_clickhouse-data",
+      "day28-cold-7e1d71d_grafana-data",
+      "day28-cold-7e1d71d_kafka-data",
+      "day28-cold-7e1d71d_minio-data",
+      "day28-cold-7e1d71d_pg-data",
+      "day28-cold-7e1d71d_prom-data",
+      "day28-cold-7e1d71d_qdrant-data",
+      "day28-cold-7e1d71d_redis-data"
+    ],
+    "postgres_row_counts": {
+      "crm_accounts": 200,
+      "erp_credit_requests": 301
+    },
+    "services_and_volumes_unchanged": true,
+    "compose_log_exact_secret_scan": {
+      "checked_values": 35,
+      "passed": true
+    }
+  },
+  "previous_lab_stack_restored": true
+}
