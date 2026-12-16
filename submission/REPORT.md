@@ -6,6 +6,8 @@ Ngày cập nhật: `2026-12-16` · Project Compose tích hợp từ volume mớ
 
 **Nghiệm thu từ clone sạch trên ổ F.** `make up && make test` và `make up` lần hai đều đạt. Demo ghi lại Gold **v1 → v2**, duyệt đúng một yêu cầu ERP `R-14763740542935607975146443068` và đối soát trace Langfuse. [Khởi động và kiểm thử](#45-nghiệm-thu-từ-clone-sạch-trên-ổ-f) · [Demo đầu-cuối](#53-demo-đầu-cuối-từ-crm-đến-langfuse)
 
+**Nghiệm thu từ cache trống trên ổ F.** `make up && make test` đạt **10/10** với Docker Engine mới và trọng số tải lại. `make up` lần hai và `make verify` đều đạt. [Kết quả nghiệm thu](#46-nghiệm-thu-với-cache-trống-trên-ổ-f)
+
 ## 1. Tổng quan
 
 Hệ thống triển khai đầy đủ nền tảng trợ lý dữ liệu nội bộ gồm **22 container dài hạn** (cùng `register-cdc` one-shot) kết nối ba mặt phẳng chính:
@@ -58,7 +60,7 @@ flowchart LR
 | CP4 · Gateway, MCP, A2A | JWT 2 lớp, 3 MCP server, phân quyền `viewer`, idempotency, A2A | `evidence/full-live-checks-20261216.json`, `evidence/full-unit-tests-20261216.json`, `evidence/cp2-cp4-data-20261216.txt` |
 | CP5 · Agent | Agent API, nhớ hội thoại sau restart, HITL, sandbox 17/17 checks | `evidence/acceptance-dd4923acf8ef.json`, `evidence/full-live-checks-20261216.json` |
 | CP6 · Quan sát | Prometheus 10/10 UP, 7 SLO rules, Grafana 14–15/16 queries, alert `PipelineStalled`/`ScrapeDown`, Langfuse trace | `evidence/platform-20261216T061952Z.json`, `evidence/pipeline-alerts-20261216T062943Z.json`, `submission/assets/` |
-| CP7 · Tích hợp & Bàn giao | Đủ 22 dịch vụ trên hai máy. Clone sạch trên F với vLLM CPU đạt `make up && make test` (10/10), khởi động lặp đạt và có demo liên tục đến Langfuse | [Khởi động lặp với TEI CPU](../evidence/full-startup-repeat-20261216.json) · [Clone sạch vLLM CPU](../evidence/clean-startup-vllm-20261216.json) · [Demo ERP và Langfuse](../evidence/demo-crm-gold-erp-langfuse-20261216.json) |
+| CP7 · Tích hợp & Bàn giao | Đủ 22 dịch vụ trên hai máy. Clone sạch trên F với vLLM CPU và cache trống đạt `make up && make test` (10/10), khởi động lặp đạt và có demo liên tục đến Langfuse | [Khởi động lặp với TEI CPU](../evidence/full-startup-repeat-20261216.json) · [Cache trống vLLM CPU](../evidence/cold-startup-vllm-20261216.json) · [Demo ERP và Langfuse](../evidence/demo-crm-gold-erp-langfuse-20261216.json) |
 
 ---
 
@@ -178,6 +180,17 @@ Clone từ `main` tại `f6e33e5`, chạy project `day28-clean-f6e33e5-r2` với
 | `make up` lần hai | Exit 0. Giữ nguyên **9 volume** và đúng một bản ghi ERP demo `R-14763740542935607975146443068` trạng thái `submitted`. |
 | `make verify` sau lần hai | Exit 0. **21** Docker healthcheck healthy, Qdrant đạt kiểm tra xác thực, **10/10** target Prometheus UP và **16/16** truy vấn Grafana có dữ liệu. [Snapshot Platform](../evidence/platform-20261216T152732Z.json) |
 | Giới hạn và bí mật | **22/22** dịch vụ có giới hạn bộ nhớ. Mọi cổng publish bind `127.0.0.1`. Quét các giá trị bí mật cấu hình trong log Compose đạt. |
+
+### 4.6. Nghiệm thu với cache trống trên ổ F
+
+Clone `main` tại `7e1d71d` vào ổ F, project `day28-cold-7e1d71d`. Docker Engine riêng bắt đầu với **0 image, 0 container, 0 build cache và 0 volume**. `make up` tải lại trọng số MiniLM và kiểm tra SHA-256. Thư mục model Qwen của Ollama cũng bắt đầu trống và tải lại trước khi chạy acceptance. WSL, Docker, Ollama và công cụ dòng lệnh đã được cài trên máy. Khi DNS mặc định của WSL không phân giải được endpoint ở bước kiểm tra, lượt nghiệm thu dùng resolver **1.1.1.1** trong mount namespace riêng. Docker đã tự thử lại khi registry ngắt tải giữa chừng. [Nhật ký và số liệu hạ tầng](../evidence/cold-startup-vllm-20261216.json)
+
+| Kiểm tra | Kết quả |
+|---|---|
+| `make up && make test` | Exit 0 sau **70 phút 40 giây** từ lúc bắt đầu lệnh. **10/10** case, **12/12** phiên trace Langfuse và quét bí mật trong log Agent đạt. [Kết quả acceptance](../evidence/acceptance-e9b932c7f953.json) |
+| `make up` lần hai | Exit 0, giữ nguyên **9 volume**, **200 khách CRM**, **301 yêu cầu ERP** và cấu hình **22 dịch vụ**. |
+| `make verify` | Exit 0. **21 healthcheck Docker healthy**, Qdrant đạt kiểm tra API có xác thực, **10/10** target Prometheus UP và **16/16** truy vấn Grafana có dữ liệu. [Snapshot Platform](../evidence/platform-20261216T165115Z.json) |
+| Giới hạn tài nguyên và bí mật | **22/22** dịch vụ có giới hạn bộ nhớ. Tất cả cổng publish bind `127.0.0.1`. Quét **35** giá trị bí mật trong log Compose đạt. |
 
 ---
 
@@ -316,7 +329,7 @@ Lượt bổ sung trên máy Lê Gia Hưng với vLLM ghi nhận **16/16 truy v�
 ## 10. Hạn chế chưa làm / chưa kiểm chứng
 
 1. **Độ trễ p95 câu hỏi mở trên GPU T1200 4 GiB vượt ngưỡng SLO 20 giây**: ở đợt đo sau khi sửa parser (`evidence/agent-latency-20261216T062943Z.json`), chất lượng đạt `15/15` nhưng `sample_p95_linear_seconds = 32,692s` và `day28:latency_p95_5m = 48,75s` (nặng nhất là case `gold` 2 tool mất `30,00–34,05s`). Ngoài ra chưa đo tải đồng thời (concurrent), cold-load với Agent, hoặc đo bằng API LLM cloud ngoài.
-2. **Phạm vi nghiệm thu vLLM trên máy Lê Gia Hưng**. Backend mặc định đã chạy đủ 22 dịch vụ và đạt ba lượt `make test` với hỗ trợ cục bộ khi build phụ thuộc. Lượt clone sạch dùng volume mới trên máy đã cài WSL và Docker, có cache image, trọng số embedding và Ollama cục bộ. Dựng trên máy chưa cài các thành phần này và đo SLO riêng cho cấu hình vLLM vẫn cần kiểm chứng. [Chi tiết nghiệm thu](#45-nghiệm-thu-từ-clone-sạch-trên-ổ-f)
+2. **Phạm vi nghiệm thu vLLM trên máy Lê Gia Hưng**. Backend mặc định đã chạy đủ 22 dịch vụ và đạt ba lượt `make test` với hỗ trợ cục bộ khi build phụ thuộc. Lượt clone sạch dùng volume mới trên máy đã cài WSL và Docker, có cache image, trọng số embedding và Ollama cục bộ. Lượt sau dùng cache Docker và model trống trên máy đã cài sẵn công cụ. Lần dựng này dùng DNS riêng để tải phụ thuộc. SLO độ trễ riêng cho vLLM vẫn cần đo. [Chi tiết nghiệm thu](#46-nghiệm-thu-với-cache-trống-trên-ổ-f)
 3. **Sandbox dùng `runc` cứng hóa thay vì gVisor (`runsc`) thật trên Linux**: chưa có điều kiện kiểm thử trên host Linux có `runsc`.
 4. **Chưa nối `traceparent` xuyên backend và LiteLLM** (hạng mục điểm cộng trong rubric).
 5. **Giới hạn kiến trúc dữ liệu đã ghi nhận**: publish 2 pha Postgres/MinIO chưa nguyên tử hoàn toàn (cần chạy lại publish khi lỗi giữa chừng); CDC giả định mỗi topic có 1 partition để xếp thứ tự theo offset; pipeline chạy một tiến trình ghi; Qdrant xóa collection cũ sau khi chuyển alias nên không lưu lịch sử rollback tự động.
