@@ -1,6 +1,6 @@
 # Day 28 · Trợ lý dữ liệu nội bộ
 
-**Phần Data Engineering · Le Gia Hung · 2A202603713**
+**Phần Data Engineering · Lê Gia Hưng (Người 1) · 2A202603713**
 
 Phạm vi gồm CP2, CP3 và hai MCP đọc của CP4. Các mục dưới đây giữ số thứ tự của [mẫu báo cáo nhóm](../REPORT_TEMPLATE.md). Mọi mốc thời gian dùng UTC.
 
@@ -141,4 +141,8 @@ Consumer yêu cầu một partition cho mỗi topic. Pipeline dùng một tiến
 
 ## 11. Đóng góp và bàn giao
 
-Le Gia Hung phụ trách bộ sinh dữ liệu, SQL, CDC, Delta, Airflow, contract, quarantine, lineage, Qdrant, hai MCP đọc và đối soát. Mã nền nằm trong [PR #2](https://github.com/An041003/K5-L3L4-Track2-DAY28-WAWC-Capstone-Lab/pull/2). Nguyễn Bình An tích hợp với Platform và kiểm thử khôi phục publish. Nguyễn Văn Hiếu phụ trách phía Agent, gateway và luồng hành động. [Phân công nhóm](../TEAM.md) · [Hướng dẫn kiểm tra và demo](../docs/NGUOI-1-DATA.md)
+- **Người 1 · Lê Gia Hưng** phụ trách bộ sinh dữ liệu, SQL, CDC, Delta, Airflow, contract, quarantine, lineage, Qdrant, hai MCP đọc và đối soát. [PR #2](https://github.com/An041003/K5-L3L4-Track2-DAY28-WAWC-Capstone-Lab/pull/2)
+- **Người 2 · Nguyễn Văn Hiếu** phụ trách Agent, gateway và luồng hành động.
+- **Người 3 · Nguyễn Bình An** tích hợp với Platform và kiểm thử khôi phục publish.
+
+[Phân công nhóm](../TEAM.md) · [Hướng dẫn kiểm tra và demo](../docs/NGUOI-1-DATA.md)
