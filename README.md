@@ -1,29 +1,28 @@
 # Hướng dẫn chạy của nhóm · cập nhật 16/12/2026
 
-Nhóm: Nguyễn Bình An (Platform), Lê Gia Hưng (Data), Nguyễn Văn Hiếu (Agent). Thông tin ở [TEAM.md](TEAM.md); số đo và giới hạn ở [báo cáo](submission/REPORT.md). Nội dung đề bài gốc được giữ nguyên bên dưới.
+Lê Gia Hưng phụ trách Data, Nguyễn Văn Hiếu phụ trách Agent và Nguyễn Bình An phụ trách Platform. Xem [thông tin nhóm](TEAM.md) và [báo cáo nghiệm thu](submission/REPORT.md).
 
-Chuẩn bị Docker Desktop Linux containers, Python 3.11+, GNU Make, Git và Ollama. Bật server Ollama trước khi chạy; trên Windows dùng `services/start_ollama.ps1` trong cửa sổ riêng (có thể truyền `-Ollama <đường-dẫn-exe>`). Script đặt context 32768, một request đồng thời và model trong `.work/ollama-models`. Máy đã có Ollama chạy cần kiểm tra cấu hình server hiện hữu. Model và image tải lần đầu cần Internet và dung lượng đĩa; chúng không nằm trong Git.
+Chuẩn bị Docker với Linux containers, Python 3.11+, GNU Make, Git và thông tin truy cập một mô hình hỗ trợ tiếng Việt và tool calling. Cấp ít nhất 12 GiB RAM, 6 CPU và chừa 40 GiB đĩa cho Docker. Lần đầu cần Internet để tải image, build phụ thuộc và tải trọng số embedding.
 
-Mười lệnh cho shell POSIX sau khi có các công cụ và server Ollama:
+Chạy từ nhánh `main` trong shell POSIX.
 
 ```sh
 git clone https://github.com/An041003/K5-L3L4-Track2-DAY28-WAWC-Capstone-Lab.git
 cd K5-L3L4-Track2-DAY28-WAWC-Capstone-Lab
-python -m pip install PyYAML
-ollama pull qwen3:4b-instruct-2507-q4_K_M
-make init-env
-cp .llm.env.example .llm.env
+test -f .llm.env || cp .llm.env.example .llm.env
+chmod 600 .llm.env
 ${EDITOR:-vi} .llm.env
-export DAY28_LOW_MEMORY=1
 make up
 make test && make verify
 ```
 
-Trên PowerShell thay `cp` bằng `Copy-Item`, mở file bằng editor và dùng `$env:DAY28_LOW_MEMORY='1'`. Không ghi đè `.llm.env` đã có. Các lệnh sau clone áp dụng cho source chứa thay đổi tích hợp này; bản hiện tại đang được kiểm tra trên `feat/platform`.
+Điền `LLM_MODEL`, `LLM_API_BASE` và `LLM_API_KEY` trong `.llm.env` theo mẫu của nhà cung cấp. Chỉ LiteLLM nhận file này. Trên PowerShell, dùng `Copy-Item .llm.env.example .llm.env` nếu file đích chưa có, rồi mở bằng trình soạn thảo cục bộ. `make up` tự sinh các bí mật còn thiếu trong `.env`.
 
-Profile đã chạy thật dùng Docker 7,36 GiB và TEI CPU 1.8 cho MiniLM 384 chiều. Tên service vẫn là `vllm-embedding`; mặc định khi bỏ `DAY28_LOW_MEMORY` là vLLM, cần tài nguyên theo đề gốc. Profile giảm RAM không bảo đảm SLO LLM trên mọi laptop. `.env`, `.llm.env`, `.work/gateway.env` là bí mật cục bộ. `make stop` giữ volume; không xóa volume để thử lại. Có thể đặt `COMPOSE_PROJECT_NAME` để dùng volume mới độc lập nhưng phải dừng stack chiếm cùng cổng.
+Để dùng Qwen cục bộ, khởi động Ollama rồi chạy `ollama pull qwen3:4b-instruct-2507-q4_K_M`. Trên Windows có thể chạy `services/start_ollama.ps1` trong cửa sổ riêng. Dùng mẫu Ollama ở `.llm.env.example`, với `LLM_API_BASE` trỏ đến địa chỉ mà container LiteLLM truy cập được. Docker Desktop dùng `host.docker.internal`; Docker Engine trên Linux/WSL có thể cần địa chỉ host gateway riêng.
 
-Với provider khác, sửa cả `LLM_MODEL`, `LLM_API_BASE`, `LLM_API_KEY` trong `.llm.env` theo mẫu rồi chạy lại `make up`; chỉ LiteLLM nhận file này. Đợt kiểm tra local không gọi provider trả phí. Linux cần host gateway phù hợp nếu dùng Ollama trên host.
+Compose mặc định dùng vLLM CPU cho embedding. Máy ít RAM có thể đặt `DAY28_LOW_MEMORY=1` trước `make up` để dùng TEI CPU 1.8 với cùng MiniLM 384 chiều. Trên PowerShell dùng `$env:DAY28_LOW_MEMORY='1'`. Nhóm đã chạy vLLM mặc định từ clone sạch với volume mới và chạy TEI CPU trên Docker 7,36 GiB. [Kết quả nghiệm thu](submission/REPORT.md)
+
+Giữ `.env`, `.llm.env` và `.work/gateway.env` ở máy chạy. `make stop` giữ volume. Có thể đặt `COMPOSE_PROJECT_NAME` để kiểm thử với volume mới sau khi đã dừng stack chiếm cùng cổng.
 
 | Giao diện/API localhost | Cổng |
 |---|---|
@@ -42,7 +41,7 @@ Dùng tài khoản `analyst`, `viewer`, `research` và mật khẩu tương ứn
 
 Nhóm 3–6 người dựng lại **toàn bộ** một nền tảng "trợ lý dữ liệu nội bộ" chạy bằng Docker Compose trên laptop, rồi nộp **link repo công khai** lên LMS.
 
-> Nhánh Data đã có mã nguồn, Compose và hai MCP đọc của Người 1. Xem [hướng dẫn chạy, kiểm chứng và bàn giao](docs/NGUOI-1-DATA.md). Các phần Agent, Gateway và Platform có đặc tả bên dưới.
+> Phần Data do Lê Gia Hưng phụ trách đã tích hợp vào `main`, gồm mã nguồn, Compose và hai MCP đọc. Xem [hướng dẫn chạy, kiểm chứng và bàn giao](docs/DATA-ENGINEERING.md). Các phần Agent, Gateway và Platform có đặc tả bên dưới.
 
 ## Bài toán
 

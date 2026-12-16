@@ -1,4 +1,4 @@
-# Người 2 · AI Engineering
+# Nguyễn Văn Hiếu · AI Engineering
 
 > Tích hợp ngày 16/12/2026: dùng `make up` tại repo gốc cho Compose chung. Profile `DAY28_LOW_MEMORY=1` đã kiểm chứng với TEI CPU trên máy T1200; mặc định vẫn là vLLM. `services/start_ollama.ps1` mặc định lưu model dưới `.work/ollama-models`, giải quyết junction Windows và tự chọn backend Ollama; thêm `-Vulkan` khi cần profile Vulkan. Đường E: và Compose dev bên dưới là hướng dẫn lịch sử trên máy Hiếu. Kết quả chung nằm trong [báo cáo nhóm](../submission/REPORT.md).
 
@@ -31,7 +31,7 @@ docker compose @stack up -d --wait agent-api research-agent sandbox-runner
 python tests/verify_agent.py
 ```
 
-Các bước trên dành cho CRM và kiểm thử duyệt. Để tra Gold và tài liệu, chạy thêm `docker compose @stack up -d vllm-embedding pipeline airflow scheduler register-cdc` và kiểm tra hai DAG trong [hướng dẫn Data](NGUOI-1-DATA.md). Dùng `docker compose @stack stop` để dừng mà vẫn giữ dữ liệu. Docker 7,8 GiB có thể thiếu RAM khi chạy tất cả cùng lúc.
+Các bước trên dành cho CRM và kiểm thử duyệt. Để tra Gold và tài liệu, chạy thêm `docker compose @stack up -d vllm-embedding pipeline airflow scheduler register-cdc` và kiểm tra hai DAG trong [hướng dẫn Data](DATA-ENGINEERING.md). Dùng `docker compose @stack stop` để dừng mà vẫn giữ dữ liệu. Docker 7,8 GiB có thể thiếu RAM khi chạy tất cả cùng lúc.
 
 Đăng nhập bằng `POST http://127.0.0.1:28101/auth/login` với username analyst hoặc viewer và mật khẩu tương ứng trong `.work/agent.env`. Dùng Bearer JWT cho các lệnh tiếp theo theo [hợp đồng](API-SPEC.md). Không ghi token vào bằng chứng.
 
@@ -93,10 +93,10 @@ docker compose -p day28-agent-dev --env-file .work/data.env --env-file .work/age
 
 Để cấp lại token scrape (ví dụ khi `mcp-token` hết hạn sau 24 giờ), chạy lại `python services/init_agent.py --obs` (thêm `--obs-db` nếu cần khởi tạo lại DB/role `langfuse` từ host qua cổng `25432`) và reload/recreate `prometheus`.
 
-### Bàn giao tích hợp cho Data (Người 1) và Platform (Người 3)
+### Bàn giao tích hợp cho Lê Gia Hưng (Data) và Nguyễn Bình An (Platform)
 
 - **Prometheus scrape**: LiteLLM `/metrics/` yêu cầu `Authorization: Bearer <LITELLM_MASTER_KEY>` (khi chạy host-mode dùng `host.docker.internal:28108`). `pipeline /metrics` yêu cầu `Bearer <PIPELINE_TOKEN>`. `mcp-data` và `mcp-knowledge /metrics` yêu cầu `Bearer <JWT>` hợp lệ (`iss="vin-day28"`). Mẫu cấu hình đã kiểm chứng nằm tại `services/prometheus-dev.yml` và `services/compose.obs-dev.yaml`.
-- **Sau merge main afbaea2**: Compose tổng và orchestrator đã dùng các đường dẫn Data thực tế, cấp quyền PostgreSQL và mount seed theo cấu hình tích hợp của Người 3. Compose phát triển của Người 2 vẫn là project riêng. Không ghép trực tiếp hai cấu hình vào cùng volume khi chưa đối chiếu mount/entrypoint. Runner phát triển dùng kiểm tra đường dẫn thật từ acceptance chung, không còn monkeypatch Path.is_file.
+- **Sau merge main afbaea2**: Compose tổng và orchestrator đã dùng các đường dẫn Data thực tế, cấp quyền PostgreSQL và mount seed theo cấu hình tích hợp của Nguyễn Bình An. Compose phát triển của Nguyễn Văn Hiếu vẫn là project riêng. Không ghép trực tiếp hai cấu hình vào cùng volume khi chưa đối chiếu mount/entrypoint. Runner phát triển dùng kiểm tra đường dẫn thật từ acceptance chung, không còn monkeypatch Path.is_file.
 - **Tài khoản `agent-api` trên Ollama local**: `services/agent-api/main.py` dùng `slim_schema` (mở bọc `anyOf`/`null`, bỏ `title`), nén `get_lineage` (giữ `eventTime`, `eventType`, `job`, `airflow_run_id`, `outputs`), giới hạn `rows` <= 20 và rút gọn JSON hợp lệ theo cấu trúc (`compact_json` <= 4000 ký tự, gắn cờ `truncated` và thông báo cho người dùng khi thiếu dữ liệu), `extra_body={"max_tokens": 2048}`, `recursion_limit=6` và `LLM_REASONING_EFFORT=low` trong `compose.agent-host.yaml`.
   - Với `qwen3:4b` (Thinking-2507): 5 truy vấn biến thể qua `create_agent` mất `71.78s–180.0s` (2/5 PASS, 3/5 FAIL, p95 mẫu `180.0s`).
   - Với `qwen3:4b-instruct-2507-q4_K_M` (mặc định local hiện tại, giữ `qwen3:4b` để rollback): 5 truy vấn biến thể qua `create_agent` đạt **5/5 PASS** trong `11.14s–25.70s` (p95 mẫu `23.81s` nội suy tuyến tính / `25.70s` nearest-rank; Prometheus 5m p95 `28s` cho riêng nhóm câu hỏi mở -> **chưa đạt ngưỡng SLO 20s**). Qua 3/3 lượt acceptance đạt **10/10 PASS** (`a2a_research` 3.7–5.0s), và `day28:latency_p95_5m` trên **tải hỗn hợp** (53,7 chat/5 phút) đạt **16,625s** (<= 20s). Rollback về bản Thinking-2507 bằng `LLM_MODEL=openai/qwen3:4b`.
@@ -148,7 +148,7 @@ Bằng chứng nằm trong evidence/agent-latency-20261215T170613Z.json, evidenc
 
 ### Phạm vi chốt bàn giao ngày 16/12/2026
 
-Người 2 bàn giao LiteLLM/JWT/RBAC, Agent API với LangChain/LangGraph, MCP Actions, A2A Research, memory/HITL/idempotency và guardrails. Phần tích hợp dùng các dịch vụ Data và sandbox của nhóm; quản lý ổ đĩa Docker và nghiệm thu Compose chung thuộc Platform.
+Nguyễn Văn Hiếu bàn giao LiteLLM/JWT/RBAC, Agent API với LangChain/LangGraph, MCP Actions, A2A Research, memory/HITL/idempotency và guardrails. Phần tích hợp dùng các dịch vụ Data và sandbox của nhóm; quản lý ổ đĩa Docker và nghiệm thu Compose chung thuộc Platform.
 
 Đã thử `make up` nguyên bản từ bản chụp commit `ccfcddc`, project `day28-full-20261216`, với volume mới riêng. Core và các dịch vụ quan sát khởi động được; lượt tải image vLLM bị chặn khi ổ D chứa Docker chỉ còn khoảng 17 MB. `make up` chưa hoàn tất và `make test` chung chưa chạy. Không dùng kết quả acceptance của stack phát triển để tuyên bố đạt tiêu chí 22 container từ máy trống.
 
@@ -156,6 +156,6 @@ Dữ liệu Docker được chuyển sang `E:/DockerData/DockerDesktopWSL`; bả
 
 Trên máy này, junction `C:/Users/hieu/AppData/Local/Docker` có lỗi sẵn. Có thể khởi động Docker bằng `E:/DockerLocal/Start-Docker.ps1`, dùng `LOCALAPPDATA=E:/DockerLocal` trong phiên PowerShell đó. Đây là cấu hình riêng của máy thử, không phải bước bắt buộc khi cài trên máy khác.
 
-Platform tiếp nhận lượt chạy `make up`/`make test` trên volume mới, kiểm tra ngân sách RAM của Compose đầy đủ (máy thử đang cấp WSL 8 GB; hướng dẫn dự án yêu cầu tối thiểu 12 GB). Người 2 giữ kết quả chức năng và hiệu năng đã đo trên stack phát triển; giới hạn warm/sequential ở trên vẫn áp dụng.
+Platform tiếp nhận lượt chạy `make up`/`make test` trên volume mới, kiểm tra ngân sách RAM của Compose đầy đủ (máy thử đang cấp WSL 8 GB; hướng dẫn dự án yêu cầu tối thiểu 12 GB). Nguyễn Văn Hiếu giữ kết quả chức năng và hiệu năng đã đo trên stack phát triển; giới hạn warm/sequential ở trên vẫn áp dụng.
 
 Kiểm tra bàn giao sau khôi phục: `ruff` sạch, Platform 14/14, Agent/Gateway 13/13 (hai database tạm được khôi phục từ bản sao lưu rồi xóa sau test). Acceptance cuối đạt 10/10, trace 12/12, secret scan PASS, bằng chứng `evidence/acceptance-5e5f72cc147c.json`. Lượt trước đó `acceptance-3d96a39705b9.json` có chức năng 10/10 nhưng trace 0/12, được giữ lại: Langfuse bind một địa chỉ trên container có hai mạng, làm cổng host không truy cập được. Đã đặt `HOSTNAME=0.0.0.0` riêng cho `langfuse-web` trong template dev và chạy lại nguyên bộ acceptance. Không sửa Compose chung hoặc tăng ngưỡng SLO.

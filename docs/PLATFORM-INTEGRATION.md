@@ -1,6 +1,6 @@
 # Tích hợp Platform, Data và Agent
 
-Cấu hình tổng sử dụng source Data của Hưng tại `data/`. Sinh Compose bằng `python infra/build_compose.py` sau khi sửa generator. Xem [hướng dẫn chạy](../PLATFORM_README.md), [API-SPEC.md](API-SPEC.md) và [thiết kế Data](NGUOI-1-DATA.md).
+Cấu hình tổng sử dụng mã nguồn Data của Lê Gia Hưng tại `data/`. Sinh Compose bằng `python infra/build_compose.py` sau khi sửa generator. Xem [hướng dẫn chạy](../PLATFORM_README.md), [API-SPEC.md](API-SPEC.md) và [thiết kế Data](DATA-ENGINEERING.md).
 
 ## Service và quyền
 

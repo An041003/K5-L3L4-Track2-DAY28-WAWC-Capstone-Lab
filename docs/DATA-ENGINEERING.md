@@ -1,14 +1,14 @@
-# Người 1 · Data Engineering
+# Lê Gia Hưng · Data Engineering
 
 > Cập nhật ngày 16/12/2026. Xem [báo cáo và bằng chứng Data](../submission/REPORT.md) và [cấu hình tích hợp](PLATFORM-INTEGRATION.md). Compose độc lập dùng project `vin-day28-data-dev`, có volume riêng. Chỉ chạy một stack dùng các cổng 281xx tại mỗi thời điểm.
 
-Người 1 chịu trách nhiệm từ dữ liệu nguồn đến số liệu và trích dẫn mà agent có thể đọc. Trong sơ đồ tổng thể, đó là mặt phẳng dữ liệu và hai server `mcp-data`, `mcp-knowledge`. Phân công này gom được các lỗi khó đối soát về một đầu mối, chẳng hạn doanh thu đúng số nhưng sai phiên bản, hoặc tài liệu đúng chủ đề nhưng vượt quyền.
+Lê Gia Hưng chịu trách nhiệm từ dữ liệu nguồn đến số liệu và trích dẫn mà agent có thể đọc. Trong sơ đồ tổng thể, đó là mặt phẳng dữ liệu và hai server `mcp-data`, `mcp-knowledge`. Phân công này gom được các lỗi khó đối soát về một đầu mối, chẳng hạn doanh thu đúng số nhưng sai phiên bản, hoặc tài liệu đúng chủ đề nhưng vượt quyền.
 
 | Phần việc | Người thực hiện | Điểm bàn giao |
 |---|---|---|
-| Seed, schema CRM/ERP/serving, quyền DB, CDC, hai DAG, hợp đồng, quarantine, lineage, kho vector và hai MCP đọc | Người 1 | API, quyền, bằng chứng replay/delete/contract, số liệu Gold tại phiên bản công bố |
-| LiteLLM, alias `embed`, máy chủ embedding, virtual key, cấp JWT, agent, nghiên cứu A2A, duyệt và ghi ERP | Người 2 | Chuyển tiếp JWT đến hai MCP. Chỉ `mcp-actions` nhận tài khoản DB `agent_app` để ghi yêu cầu |
-| Compose toàn hệ thống, mạng/volume, Makefile, secret, scrape, dashboard, test chấp nhận, báo cáo | Người 3 | Tích hợp service Data trong Compose tổng, chạy kiểm chứng từ volume mới, đối chiếu số agent với API và Silver |
+| Seed, schema CRM/ERP/serving, quyền DB, CDC, hai DAG, hợp đồng, quarantine, lineage, kho vector và hai MCP đọc | Lê Gia Hưng | API, quyền, bằng chứng replay/delete/contract, số liệu Gold tại phiên bản công bố |
+| LiteLLM, alias `embed`, máy chủ embedding, virtual key, cấp JWT, agent, nghiên cứu A2A, duyệt và ghi ERP | Nguyễn Văn Hiếu | Chuyển tiếp JWT đến hai MCP. Chỉ `mcp-actions` nhận tài khoản DB `agent_app` để ghi yêu cầu |
+| Compose toàn hệ thống, mạng/volume, Makefile, secret, scrape, dashboard, test chấp nhận, báo cáo | Nguyễn Bình An | Tích hợp service Data trong Compose tổng, chạy kiểm chứng từ volume mới, đối chiếu số agent với API và Silver |
 
 ## Luồng triển khai
 
@@ -72,9 +72,9 @@ Postgres đọc CSV khi khởi tạo volume mới. Chạy lại Compose dùng d�
 ### Tích hợp với hai thành viên còn lại
 
 - Dùng `compose.yaml` của nhóm theo [quy trình Platform](PLATFORM-INTEGRATION.md). Không ghép trực tiếp với `compose.data.yaml` vì hai cấu hình dùng mount và entrypoint khác nhau. Postgres tạo các DB và role ban đầu khi khởi tạo volume. Không gắn volume cũ vào stack mới khi chưa kiểm tra schema.
-- Người 3 dùng `make data-check` và `make data-verify` cho project riêng `day28-data-integration`. `make data-embed` bật vLLM và LiteLLM thử nghiệm. `make data-stop` dừng project này, giữ volume. Trên Windows có thể thay `make data-check` bằng `python infra/orchestrate.py data-check` và tương tự với các lệnh còn lại.
+- Nguyễn Bình An dùng `make data-check` và `make data-verify` cho project riêng `day28-data-integration`. `make data-embed` bật vLLM và LiteLLM thử nghiệm. `make data-stop` dừng project này, giữ volume. Trên Windows có thể thay `make data-check` bằng `python infra/orchestrate.py data-check` và tương tự với các lệnh còn lại.
 - Trong stack chung, gateway cấp hai virtual key chỉ gọi alias `embed`. Compose ánh xạ `PIPELINE_LLM_KEY` cho pipeline và `KNOWLEDGE_LLM_KEY` cho MCP Knowledge thành biến nội bộ `EMBED_API_KEY`. Prometheus dùng `METRICS_TOKEN` cho `/metrics`. Chỉ dùng `PIPELINE_TOKEN` cho nghiệp vụ của pipeline.
-- Người 2 cấu hình gateway chuyển JWT tới `http://mcp-data:8000/mcp` và `http://mcp-knowledge:8000/mcp`. MCP xác minh chữ ký, issuer, vai trò và hạn dùng. Khi viewer gọi `read_erp` trực tiếp, MCP trả lỗi công cụ `Forbidden`. Kiểm tra thêm HTTP 403 ở API phía Agent.
+- Nguyễn Văn Hiếu cấu hình gateway chuyển JWT tới `http://mcp-data:8000/mcp` và `http://mcp-knowledge:8000/mcp`. MCP xác minh chữ ký, issuer, vai trò và hạn dùng. Khi viewer gọi `read_erp` trực tiếp, MCP trả lỗi công cụ `Forbidden`. Kiểm tra thêm HTTP 403 ở API phía Agent.
 
 ### Kiểm tra chỉ đọc
 
@@ -95,7 +95,7 @@ Với Compose tổng, thêm `--env-file .env` vào cả ba lệnh và thêm `--i
 | 0:00–0:40 | Mở [kết quả đối soát](../evidence/cp3-lake-20261216.json) hoặc chạy `verify_lake.py`. Lấy mã ở `sample.account_id` | Nêu version, số đơn và tổng tiền. Giải thích vì sao đơn `paid` không cộng lần thứ hai |
 | 0:40–1:30 | Mở [log CDC](../evidence/cp2-cp4-data-20261216.txt), [log Airflow](../evidence/cp2-cp3-data.txt) và bản ghi `lineage.contract_violations` tương ứng | Chỉ vào HTTP 422, phiên bản giữ nguyên, bước bị chặn và bản sửa hợp lệ. Trên MinIO, dùng đường dẫn `quarantine` của chính lượt chạy đó |
 | 1:30–2:15 | Chạy `verify_read_tools.py` và hỏi “Ai được phê duyệt hạn mức tín dụng?” | Cho xem `DOC-CREDIT-03`, quyền viewer và lý do không thực hiện chỉ thị trong `DOC-VENDOR-07` |
-| 2:15–3:00 | Chuyển cho Người 2 hỏi Agent về chính mã khách vừa chọn. Người 3 mở trace | Đối chiếu số tiền và version. Chỉ ghi ERP qua MCP Actions sau khi duyệt |
+| 2:15–3:00 | Chuyển cho Nguyễn Văn Hiếu hỏi Agent về chính mã khách vừa chọn. Nguyễn Bình An mở trace | Đối chiếu số tiền và version. Chỉ ghi ERP qua MCP Actions sau khi duyệt |
 
 **Khi demo trực tiếp luồng CRM → Gold → Agent**, dùng DB lab có cả nhóm thống nhất và scheduler đang chạy. Lấy một khách đang hoạt động từ `read_crm`, ghi lại hạn mức và phiên bản từ `query_gold`. Trong `psql` kết nối DB `capstone`, dùng mã vừa chọn khi được hỏi. Lệnh dưới đây chỉ thay đổi khách có hạn mức từ 2 triệu trở lên. Giữ phiên làm việc để phục hồi.
 
@@ -107,7 +107,7 @@ UPDATE crm.accounts SET credit_vnd = :original - 1000000, updated_at = now()
 WHERE id = :'customer' AND credit_vnd = :original RETURNING id, credit_vnd;
 ```
 
-Chờ DAG `cdc_lakehouse` công bố phiên bản cao hơn, kiểm tra `query_gold` giảm đúng 1 triệu rồi chuyển cho Người 2. Khi kết thúc, phục hồi trong cùng phiên và đợi công bố lại. Nếu `UPDATE` trả 0 dòng, kiểm tra thay đổi đồng thời trước khi tiếp tục.
+Chờ DAG `cdc_lakehouse` công bố phiên bản cao hơn, kiểm tra `query_gold` giảm đúng 1 triệu rồi chuyển cho Nguyễn Văn Hiếu. Khi kết thúc, phục hồi trong cùng phiên và đợi công bố lại. Nếu `UPDATE` trả 0 dòng, kiểm tra thay đổi đồng thời trước khi tiếp tục.
 
 ```sql
 UPDATE crm.accounts SET credit_vnd = :original, updated_at = now()
@@ -116,7 +116,7 @@ WHERE id = :'customer' AND credit_vnd = :original - 1000000 RETURNING id, credit
 
 ### Demo RAG trên stack Data độc lập
 
-Bộ kiểm thử trong `tests/embedding/` cung cấp một LiteLLM chỉ có alias `embed` và một máy chủ Text Embeddings Inference chạy CPU. Nó dùng mô hình MiniLM đa ngôn ngữ 384 chiều, cùng giao thức với backend vLLM trong ảnh 2. Key ngẫu nhiên do `init_env.py` sinh làm key của gateway thử. Khi ghép hệ thống chung, Người 2 cấp virtual key cho gateway của nhóm.
+Bộ kiểm thử trong `tests/embedding/` cung cấp một LiteLLM chỉ có alias `embed` và một máy chủ Text Embeddings Inference chạy CPU. Nó dùng mô hình MiniLM đa ngôn ngữ 384 chiều, cùng giao thức với backend vLLM trong ảnh 2. Key ngẫu nhiên do `init_env.py` sinh làm key của gateway thử. Khi ghép hệ thống chung, Nguyễn Văn Hiếu cấp virtual key cho gateway của nhóm.
 
 Với `uv` đã cài và stack dữ liệu đang chạy, thực hiện từ gốc repo.
 
