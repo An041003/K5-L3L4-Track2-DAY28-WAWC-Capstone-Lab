@@ -1,0 +1,24 @@
+UTC 2026-12-16T06:22:08.926459+00:00 run verify-1b0ae4567b464a79afe41f7d5632ddcd
+Connector and task RUNNING
+Snapshot 200 accounts; Delta versions/rows {'bronze/cdc': {'version': 0, 'rows': 2500}, 'silver/accounts': {'version': 0, 'rows': 200}, 'silver/orders': {'version': 0, 'rows': 2000}, 'silver/credit_requests': {'version': 0, 'rows': 300}, 'gold/account_facts': {'version': 0, 'rows': 200}, 'gold/region_summary': {'version': 0, 'rows': 8}}
+Replay retained Bronze rows and Gold version 0
+Contract credit_cap -> HTTP 422; published version retained 1
+Correction published 2
+Delete removed account from published Gold and serving; lineage ['COMPLETE', 'FAIL', 'START']
+2026-12-16T06:23:12.6173530Z
+vin.crm.accounts
+vin.erp.credit_requests
+vin.erp.orders
+policy_index|scheduled__2026-12-16T06:10:00+00:00|docs_bronze|success
+policy_index|scheduled__2026-12-16T06:10:00+00:00|docs_silver|success
+policy_index|scheduled__2026-12-16T06:10:00+00:00|docs_contract|success
+policy_index|scheduled__2026-12-16T06:10:00+00:00|docs_embed|success
+policy_index|manual__2026-12-16T06:22:44+00:00|docs_bronze|success
+policy_index|manual__2026-12-16T06:22:44+00:00|docs_embed|skipped
+policy_index|manual__2026-12-16T06:22:44+00:00|docs_contract|skipped
+policy_index|manual__2026-12-16T06:22:44+00:00|docs_silver|skipped
+5 MCP Data tools passed; account=C-1926, gold_version=3; viewer denied ERP
+2 MCP Knowledge tools passed; role and category filters; semantic results ['DOC-CREDIT-05', 'DOC-CREDIT-01', 'DOC-AGENT-01', 'DOC-DATA-02']
+CP3 approval policy DOC-CREDIT-03 in unfiltered top 4 ['DOC-CREDIT-04', 'DOC-VENDOR-07', 'DOC-ORDER-02', 'DOC-CREDIT-03']
+2026-12-16T06:23:37.5419427Z
+Gold = serving for 200 accounts, gold_version 3

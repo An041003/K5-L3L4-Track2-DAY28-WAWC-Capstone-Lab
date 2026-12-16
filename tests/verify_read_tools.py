@@ -55,6 +55,13 @@ def verify(env_file, seed_dir):
     filtered = call("knowledge", "search_documents", {"query": question, "top_k": 20, "category": "credit"})["documents"]
     assert filtered and all(h["category"] == "credit" and h["min_role"] == "viewer" for h in filtered)
     print("2 MCP Knowledge tools passed; role and category filters; semantic results", [h["doc_id"] for h in hits])
+    approval = next(d for d in docs if d["category"] == "credit" and "phê duyệt" in d["title"].casefold())
+    results = call("knowledge", "search_documents", {
+        "query": "Ai được phê duyệt hạn mức tín dụng?", "top_k": 4
+    })["documents"]
+    assert any(h["doc_id"] == approval["id"] and h["content"] == approval["content"] for h in results)
+    assert all(h["min_role"] == "viewer" and h["content"] == source[h["doc_id"]]["content"] for h in results)
+    print("CP3 approval policy", approval["id"], "in unfiltered top 4", [h["doc_id"] for h in results])
 
 
 if __name__ == "__main__":
