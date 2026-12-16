@@ -14,6 +14,7 @@ import urllib.parse
 import urllib.request
 import uuid
 from datetime import datetime, timezone
+from decimal import Decimal
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "infra"))
@@ -126,8 +127,8 @@ def has_amount(answer, value):
             "ngàn": 1000,
         }.get(unit, 1)
         try:
-            if factor > 1 and re.fullmatch(r"\d+[.,]\d{1,2}", s):
-                n = float(s.replace(",", "."))
+            if factor > 1 and re.fullmatch(r"\d+[.,]\d+", s):
+                n = Decimal(s.replace(",", "."))
             else:
                 n = int(digits(s))
             if abs(n * factor - value) < 0.01:

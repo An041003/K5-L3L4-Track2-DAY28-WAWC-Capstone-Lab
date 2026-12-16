@@ -1,0 +1,122 @@
+{
+  "started": "2026-12-16T06:29:43.463963+00:00",
+  "poll_seconds": 10,
+  "rules_modified": false,
+  "events": [
+    {
+      "timestamp": "2026-12-16T06:29:43.524433+00:00",
+      "phase": "baseline",
+      "alerts": []
+    },
+    {
+      "timestamp": "2026-12-16T06:29:46.282090+00:00",
+      "phase": "stopped",
+      "alerts": []
+    },
+    {
+      "timestamp": "2026-12-16T06:30:06.312325+00:00",
+      "phase": "stopped",
+      "alerts": [
+        [
+          "ScrapeDown",
+          "pending"
+        ]
+      ]
+    },
+    {
+      "timestamp": "2026-12-16T06:31:06.358948+00:00",
+      "phase": "stopped",
+      "alerts": [
+        [
+          "ScrapeDown",
+          "firing"
+        ]
+      ]
+    },
+    {
+      "timestamp": "2026-12-16T06:44:17.752238+00:00",
+      "phase": "stopped",
+      "alerts": [
+        [
+          "PipelineStalled",
+          "pending"
+        ],
+        [
+          "ScrapeDown",
+          "firing"
+        ]
+      ]
+    },
+    {
+      "timestamp": "2026-12-16T06:44:47.811183+00:00",
+      "phase": "stopped",
+      "alerts": [
+        [
+          "ScrapeDown",
+          "firing"
+        ]
+      ]
+    },
+    {
+      "timestamp": "2026-12-16T06:44:57.821257+00:00",
+      "phase": "stopped",
+      "alerts": [
+        [
+          "PipelineStalled",
+          "pending"
+        ],
+        [
+          "ScrapeDown",
+          "firing"
+        ]
+      ]
+    },
+    {
+      "timestamp": "2026-12-16T06:45:57.858829+00:00",
+      "phase": "stopped",
+      "alerts": [
+        [
+          "PipelineStalled",
+          "firing"
+        ],
+        [
+          "ScrapeDown",
+          "firing"
+        ]
+      ]
+    },
+    {
+      "timestamp": "2026-12-16T06:46:01.467084+00:00",
+      "phase": "restored",
+      "alerts": [
+        [
+          "PipelineStalled",
+          "firing"
+        ],
+        [
+          "ScrapeDown",
+          "firing"
+        ]
+      ]
+    },
+    {
+      "timestamp": "2026-12-16T06:46:21.554228+00:00",
+      "phase": "restored",
+      "alerts": [
+        [
+          "PipelineStalled",
+          "firing"
+        ]
+      ]
+    },
+    {
+      "timestamp": "2026-12-16T06:47:35.686396+00:00",
+      "phase": "restored",
+      "alerts": []
+    }
+  ],
+  "passed": true,
+  "both_fired": true,
+  "recovered": true,
+  "finished": "2026-12-16T06:47:35.686396+00:00"
+}

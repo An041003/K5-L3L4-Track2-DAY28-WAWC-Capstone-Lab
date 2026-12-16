@@ -1,3 +1,43 @@
+# Hướng dẫn chạy của nhóm · cập nhật 16/12/2026
+
+Nhóm: Nguyễn Bình An (Platform), Lê Gia Hưng (Data), Nguyễn Văn Hiếu (Agent). Thông tin ở [TEAM.md](TEAM.md); số đo và giới hạn ở [báo cáo](submission/REPORT.md). Nội dung đề bài gốc được giữ nguyên bên dưới.
+
+Chuẩn bị Docker Desktop Linux containers, Python 3.11+, GNU Make, Git và Ollama. Bật server Ollama trước khi chạy; trên Windows dùng `services/start_ollama.ps1` trong cửa sổ riêng (có thể truyền `-Ollama <đường-dẫn-exe>`). Script đặt context 32768, một request đồng thời và model trong `.work/ollama-models`. Máy đã có Ollama chạy cần kiểm tra cấu hình server hiện hữu. Model và image tải lần đầu cần Internet và dung lượng đĩa; chúng không nằm trong Git.
+
+Mười lệnh cho shell POSIX sau khi có các công cụ và server Ollama:
+
+```sh
+git clone https://github.com/An041003/K5-L3L4-Track2-DAY28-WAWC-Capstone-Lab.git
+cd K5-L3L4-Track2-DAY28-WAWC-Capstone-Lab
+python -m pip install PyYAML
+ollama pull qwen3:4b-instruct-2507-q4_K_M
+make init-env
+cp .llm.env.example .llm.env
+${EDITOR:-vi} .llm.env
+export DAY28_LOW_MEMORY=1
+make up
+make test && make verify
+```
+
+Trên PowerShell thay `cp` bằng `Copy-Item`, mở file bằng editor và dùng `$env:DAY28_LOW_MEMORY='1'`. Không ghi đè `.llm.env` đã có. Các lệnh sau clone áp dụng cho source chứa thay đổi tích hợp này; bản hiện tại đang được kiểm tra trên `feat/platform`.
+
+Profile đã chạy thật dùng Docker 7,36 GiB và TEI CPU 1.8 cho MiniLM 384 chiều. Tên service vẫn là `vllm-embedding`; mặc định khi bỏ `DAY28_LOW_MEMORY` là vLLM, cần tài nguyên theo đề gốc. Profile giảm RAM không bảo đảm SLO LLM trên mọi laptop. `.env`, `.llm.env`, `.work/gateway.env` là bí mật cục bộ. `make stop` giữ volume; không xóa volume để thử lại. Có thể đặt `COMPOSE_PROJECT_NAME` để dùng volume mới độc lập nhưng phải dừng stack chiếm cùng cổng.
+
+Với provider khác, sửa cả `LLM_MODEL`, `LLM_API_BASE`, `LLM_API_KEY` trong `.llm.env` theo mẫu rồi chạy lại `make up`; chỉ LiteLLM nhận file này. Đợt kiểm tra local không gọi provider trả phí. Linux cần host gateway phù hợp nếu dùng Ollama trên host.
+
+| Giao diện/API localhost | Cổng |
+|---|---|
+| Agent / Airflow | 28101 / 28102 |
+| MinIO API / Console | 28103 / 28104 |
+| Grafana / Prometheus | 28105 / 28106 |
+| Qdrant / LiteLLM / Langfuse | 28107 / 28108 / 28109 |
+| Research / MCP Data / Knowledge / Actions | 28111 / 28112 / 28113 / 28114 |
+| Debezium Connect / Pipeline | 28115 / 28116 |
+
+Dùng tài khoản `analyst`, `viewer`, `research` và mật khẩu tương ứng trong `.env`; không chép token vào báo cáo. Xem [hợp đồng tích hợp](docs/PLATFORM-INTEGRATION.md) cho kiểm thử chuyên sâu và giới hạn publish. Chưa coi push GitHub là nộp LMS.
+
+---
+
 # Capstone Day 28 · Trợ lý dữ liệu nội bộ (repo học viên)
 
 Nhóm 3–6 người dựng lại **toàn bộ** một nền tảng "trợ lý dữ liệu nội bộ" chạy bằng Docker Compose trên laptop, rồi nộp **link repo công khai** lên LMS.

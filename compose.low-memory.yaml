@@ -1,0 +1,24 @@
+# Optional laptop profile allowed by docs/SERVICES.md.
+# Same 384-dimensional MiniLM and OpenAI embedding API, with a Rust CPU server.
+services:
+  vllm-embedding:
+    image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.8
+    command: [--model-id, /model, --pooling, mean, --port, '8000', --max-client-batch-size, '16', --hostname, '0.0.0.0', --tokenization-workers, '2', --max-concurrent-requests, '32', --max-batch-tokens, '2048']
+    mem_limit: 2500m
+    environment:
+      HF_HUB_OFFLINE: '1'
+      RAYON_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+    healthcheck:
+      test:
+        - CMD
+        - bash
+        - -ec
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/8000;
+          printf 'GET /health HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3;
+          read -r line <&3; [[ "$$line" == *" 200 "* ]]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s

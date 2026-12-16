@@ -54,6 +54,9 @@ def dc(*args, **kw):
             "-f",
             "tests/platform/data-integration.yaml",
         ]
+    if os.environ.get("DAY28_LOW_MEMORY")=="1":
+        if not extra:extra=["-f","compose.yaml"]
+        extra += ["-f","compose.low-memory.yaml"]
     if kw.get("text"):
         kw.setdefault("encoding", "utf-8")
     return sh(
@@ -251,10 +254,10 @@ def up(env):
     if missing:
         raise RuntimeError("Merge Data/Agent first; missing: " + ", ".join(missing))
     llm = read(ROOT / ".llm.env")
-    if not llm.get("LLM_MODEL") or not any(
-        v for k, v in llm.items() if k.endswith("API_KEY")
-    ):
-        raise RuntimeError("Configure .llm.env from .llm.env.example first")
+    if not all(llm.get(k) for k in ("LLM_MODEL", "LLM_API_BASE", "LLM_API_KEY")):
+        raise RuntimeError(
+            "Configure LLM_MODEL, LLM_API_BASE and LLM_API_KEY in .llm.env from .llm.env.example first"
+        )
     models()
     sandbox_image()
     core(env)

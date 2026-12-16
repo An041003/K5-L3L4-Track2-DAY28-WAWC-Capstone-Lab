@@ -22,6 +22,13 @@ class Parsing(unittest.TestCase):
         self.assertFalse(suite.has_amount("12 triệu", 2_000_000))
         self.assertFalse(suite.has_amount("không có thông tin", 0))
 
+    def test_fractional_billion_precision(self):
+        self.assertTrue(suite.has_amount("12.309 tỷ VND", 12_309_000_000))
+        self.assertTrue(suite.has_amount("16,330 tỷ", 16_330_000_000))
+        self.assertFalse(suite.has_amount("12.309 tỷ", 12_309_000))
+        self.assertFalse(suite.has_amount("12.309 tỷ", 12_309_000_000_000))
+        self.assertFalse(suite.has_amount("12.308 tỷ", 12_309_000_000))
+
     def test_ids_are_not_numbers(self):
         self.assertFalse(suite.has_amount("C-1234", 1234))
         self.assertFalse(suite.policy_numbers("[DOC-TEST-01]"))

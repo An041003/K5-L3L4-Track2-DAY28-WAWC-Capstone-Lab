@@ -1,6 +1,7 @@
 """Read-only live variants. Run from repo root against the seeded dev stack."""
 
 import json
+import os
 import re
 import sys
 import time
@@ -10,8 +11,11 @@ sys.path.insert(0, "tests")
 import acceptance_runner as a
 from dotenv import dotenv_values
 
-for f in ["data.env", "agent.env", "obs.env"]:
-    a.ENV.update(dotenv_values(".work/" + f))
+if os.getenv("DAY28_ENV_FILE"):
+    a.ENV.update(dotenv_values(os.environ["DAY28_ENV_FILE"]))
+else:
+    for f in ["data.env", "agent.env", "obs.env"]:
+        a.ENV.update(dotenv_values(".work/" + f))
 tok = a.call(
     "/auth/login", {"username": "analyst", "password": a.ENV["ANALYST_PASSWORD"]}
 )["access_token"]
@@ -97,7 +101,7 @@ for name, msg, tools, check in cases:
         }
     results.append(record)
     print(json.dumps(record), flush=True)
-Path("evidence/agent-quality-variants.json").write_text(
-    json.dumps(results, indent=2), encoding="utf8"
-)
+Path(
+    os.getenv("VARIANT_EVIDENCE_PATH", "evidence/agent-quality-variants.json")
+).write_text(json.dumps(results, indent=2), encoding="utf8")
 sys.exit(0 if all(r["passed"] for r in results) else 1)

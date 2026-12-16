@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 from datetime import UTC, datetime
@@ -28,11 +29,17 @@ def main():
     started = datetime.now(UTC).isoformat()
     rounds = []
     for i in range(args.rounds):
+        variant_path = Path("evidence") / (
+            "agent-variants-"
+            + datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+            + f"-{i + 1}.json"
+        )
         result = subprocess.run(
             [sys.executable, "-X", "utf8", "tests/verify_agent_variants.py"],
             check=False,
+            env={**os.environ, "VARIANT_EVIDENCE_PATH": str(variant_path)},
         )
-        samples = json.loads(Path("evidence/agent-quality-variants.json").read_text())
+        samples = json.loads(variant_path.read_text(encoding="utf8"))
         rounds.append(
             {"round": i + 1, "exit_code": result.returncode, "samples": samples}
         )

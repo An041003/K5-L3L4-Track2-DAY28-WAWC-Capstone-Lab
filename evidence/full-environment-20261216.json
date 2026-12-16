@@ -1,0 +1,47 @@
+{
+  "host_ram_bytes": 16325677056,
+  "cpu": "11th Gen Intel(R) Core(TM) i7-11850H @ 2.50GHz",
+  "logical_processors": 16,
+  "os": "Microsoft Windows 11 Pro",
+  "version": "10.0.26300",
+  "docker": {
+    "ServerVersion": "29.4.3",
+    "OperatingSystem": "Docker Desktop",
+    "OSType": "linux",
+    "Architecture": "x86_64",
+    "NCPU": 16,
+    "MemTotal": 7904239616,
+    "KernelVersion": "6.6.114.1-microsoft-standard-WSL2",
+    "DefaultRuntime": "runc"
+  },
+  "compose_version": "5.1.3",
+  "gpu": "NVIDIA T1200 Laptop GPU, 4096 MiB, 3054 MiB",
+  "ollama_version": {
+    "version": "0.40.22"
+  },
+  "ollama_ps": {
+    "models": [
+      {
+        "name": "qwen3:4b-instruct-2507-q4_K_M",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "size": 4485021694,
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "details": {
+          "parent_model": "",
+          "format": "gguf",
+          "family": "qwen3",
+          "families": [
+            "qwen3"
+          ],
+          "parameter_size": "4.0B",
+          "quantization_level": "Q4_K_M"
+        },
+        "expires_at": "2026-12-16T13:56:39.313211+07:00",
+        "size_vram": 2350813019,
+        "context_length": 32768,
+        "runner": "llamacpp"
+      }
+    ]
+  },
+  "timestamp": "2026-12-16T06:26:42.580032+00:00"
+}

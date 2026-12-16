@@ -1,0 +1,25 @@
+{
+  "project": "day28-full-20261216-platform",
+  "backend": "default vLLM CPU",
+  "result": "make up failed before complete startup",
+  "observed": [
+    "Docker/WSL stopped responding; Wsl/Service/0x8007274c observed",
+    "Docker Engine API returned HTTP 502",
+    "Host free RAM was near 1 GiB; root cause of WSL timeout not proven",
+    "Docker Desktop gracefully stopped/restarted; project stopped; volumes retained"
+  ],
+  "log_tail": "61216-platform-postgres-1 Waiting \r\n Container day28-full-20261216-platform-postgres-1 Healthy \r\n Container day28-full-20261216-platform-airflow-scheduler-1 Starting \r\n Container day28-full-20261216-platform-kafka-1 Healthy \r\n Container day28-full-20261216-platform-postgres-1 Healthy \r\n Container day28-full-20261216-platform-minio-1 Healthy \r\n Container day28-full-20261216-platform-airflow-1 Starting \r\n Container day28-full-20261216-platform-postgres-1 Healthy \r\n Container day28-full-20261216-platform-pipeline-1 Starting \r\n Container day28-full-20261216-platform-airflow-scheduler-1 Started \r\n Container day28-full-20261216-platform-airflow-1 Started \r\n Container day28-full-20261216-platform-pipeline-1 Started \r\n Container day28-full-20261216-platform-minio-1 Waiting \r\n Container day28-full-20261216-platform-airflow-1 Waiting \r\n Container day28-full-20261216-platform-pipeline-1 Waiting \r\n Container day28-full-20261216-platform-airflow-scheduler-1 Waiting \r\n Container day28-full-20261216-platform-kafka-1 Waiting \r\n Container day28-full-20261216-platform-postgres-1 Waiting \r\n Container day28-full-20261216-platform-kafka-1 Healthy \r\n Container day28-full-20261216-platform-minio-1 Healthy \r\n Container day28-full-20261216-platform-postgres-1 Healthy \r\n Container day28-full-20261216-platform-pipeline-1 Healthy \r\nrequest returned 502 Bad Gateway for API route and version http://%2F%2F.%2Fpipe%2FdockerDesktopLinuxEngine/v1.54/conta\r\niners/1bd594cf6439e2e9cc1bc4caa21c1dcf3cdc350d489af30ca4bd72af99327b61/json, check if the server supports the \r\nrequested API version\r\nPlatform action failed: CalledProcessError\r\nLocal secrets initialized; no values displayed.\r\nEmbedding ready (384 dimensions, weights SHA256 verified).\r\nGateway virtual keys ready.\r\nmake: *** [Makefile:8: up] Error 1\r\n",
+  "tei_first_profile": {
+    "memory_limit": "1500m",
+    "workers": 16,
+    "observed_exit_code": 137,
+    "restart_count_observed": 7
+  },
+  "tei_final_profile": {
+    "memory_limit": "2500m",
+    "workers": 2,
+    "max_batch_tokens": 2048,
+    "max_concurrent_requests": 32,
+    "result": "Full startup and repeated make up succeeded"
+  }
+}

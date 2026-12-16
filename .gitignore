@@ -17,3 +17,5 @@ models/
 !.env.example
 .llm.env.*
 !.llm.env.example
+
+.pytest_cache/

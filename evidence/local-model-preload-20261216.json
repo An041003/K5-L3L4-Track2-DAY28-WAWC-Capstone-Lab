@@ -1,0 +1,27 @@
+{
+  "timestamp": "2026-12-16T06:06:15.827036+00:00",
+  "scope": "Model preload, not Agent latency",
+  "seconds": 14.141,
+  "running_models": [
+    {
+      "name": "qwen3:4b-instruct-2507-q4_K_M",
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "size": 4485021694,
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "qwen3",
+        "families": [
+          "qwen3"
+        ],
+        "parameter_size": "4.0B",
+        "quantization_level": "Q4_K_M"
+      },
+      "expires_at": "2026-12-16T13:36:15.8238368+07:00",
+      "size_vram": 2350813019,
+      "context_length": 32768,
+      "runner": "llamacpp"
+    }
+  ]
+}

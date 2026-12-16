@@ -22,6 +22,9 @@ litellm_settings:
   drop_params: true
   turn_off_message_logging: true
   callbacks: [prometheus, langfuse_otel]
+  # Metrics contain aggregate lab telemetry. Only the local host and obs-net
+  # can reach this endpoint. Model and management routes still require keys.
+  require_auth_for_metrics_endpoint: false
 mcp_servers:
   data:
     url: http://mcp-data:8000/mcp

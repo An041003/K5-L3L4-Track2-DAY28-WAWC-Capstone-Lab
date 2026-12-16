@@ -1,0 +1,496 @@
+{
+  "timestamp": "2026-12-16T06:10:24.878340+00:00",
+  "compose_project": "day28-full-lowmem-20261216",
+  "low_memory_profile": true,
+  "containers": [
+    {
+      "Name": "day28-full-lowmem-20261216-agent-api-1",
+      "Service": "agent-api",
+      "State": "running",
+      "Health": "healthy",
+      "ExitCode": 0
+    },
+    {
+      "Name": "day28-full-lowmem-20261216-airflow-1",
+      "Service": "airflow",
+      "State": "running",
+      "Health": "healthy",
+      "ExitCode": 0
+    },
+    {
+      "Name": "day28-full-lowmem-20261216-airflow-run-b74ae3a3bf24",
+      "Service": "airflow",
+      "State": "running",
+      "Health": "starting",
+      "ExitCode": 0
+    },
+    {
+      "Name": "day28-full-lowmem-20261216-airflow-scheduler-1",
+      "Service": "airflow-scheduler",
+      "State": "running",
+      "Health": "healthy",
+      "ExitCode": 0
+    },
+    {
+      "Name": "day28-full-lowmem-20261216-clickhouse-1",
+      "Service": "clickhouse",
+      "State": "running",
+      "Health": "healthy",
+      "ExitCode": 0
+    },
+    {
+      "Name": "day28-full-lowmem-20261216-connect-1",
+      "Service": "connect",
+      "State": "running",
+      "Health": "healthy",
+      "ExitCode": 0
+    },
+    {
+      "Name": "day28-full-lowmem-20261216-grafana-1",
+      "Service": "grafana",
+      "State": "running",
+      "Health": "healthy",
+      "ExitCode": 0
+    },
+    {
+      "Name": "day28-full-lowmem-20261216-kafka-1",
+      "Service": "kafka",
+      "State": "running",
+      "Health": "healthy",
+      "ExitCode": 0
+    },
+    {
+      "Name": "day28-full-lowmem-20261216-langfuse-web-1",
+      "Service": "langfuse-web",
+      "State": "running",
+      "Health": "healthy",
+      "ExitCode": 0
+    },
+    {
+      "Name": "day28-full-lowmem-20261216-langfuse-worker-1",
+      "Service": "langfuse-worker",
+      "State": "running",
+      "Health": "healthy",
+      "ExitCode": 0
+    },
+    {
+      "Name": "day28-full-lowmem-20261216-litellm-1",
+      "Service": "litellm",
+      "State": "running",
+      "Health": "healthy",
+      "ExitCode": 0
+    },
+    {
+      "Name": "day28-full-lowmem-20261216-mcp-actions-1",
+      "Service": "mcp-actions",
+      "State": "running",
+      "Health": "healthy",
+      "ExitCode": 0
+    },
+    {
+      "Name": "day28-full-lowmem-20261216-mcp-data-1",
+      "Service": "mcp-data",
+      "State": "running",
+      "Health": "healthy",
+      "ExitCode": 0
+    },
+    {
+      "Name": "day28-full-lowmem-20261216-mcp-knowledge-1",
+      "Service": "mcp-knowledge",
+      "State": "running",
+      "Health": "healthy",
+      "ExitCode": 0
+    },
+    {
+      "Name": "day28-full-lowmem-20261216-minio-1",
+      "Service": "minio",
+      "State": "running",
+      "Health": "healthy",
+      "ExitCode": 0
+    },
+    {
+      "Name": "day28-full-lowmem-20261216-pipeline-1",
+      "Service": "pipeline",
+      "State": "running",
+      "Health": "healthy",
+      "ExitCode": 0
+    },
+    {
+      "Name": "day28-full-lowmem-20261216-postgres-1",
+      "Service": "postgres",
+      "State": "running",
+      "Health": "healthy",
+      "ExitCode": 0
+    },
+    {
+      "Name": "day28-full-lowmem-20261216-prometheus-1",
+      "Service": "prometheus",
+      "State": "running",
+      "Health": "healthy",
+      "ExitCode": 0
+    },
+    {
+      "Name": "day28-full-lowmem-20261216-qdrant-1",
+      "Service": "qdrant",
+      "State": "running",
+      "Health": "",
+      "ExitCode": 0
+    },
+    {
+      "Name": "day28-full-lowmem-20261216-redis-1",
+      "Service": "redis",
+      "State": "running",
+      "Health": "healthy",
+      "ExitCode": 0
+    },
+    {
+      "Name": "day28-full-lowmem-20261216-research-agent-1",
+      "Service": "research-agent",
+      "State": "running",
+      "Health": "healthy",
+      "ExitCode": 0
+    },
+    {
+      "Name": "day28-full-lowmem-20261216-sandbox-runner-1",
+      "Service": "sandbox-runner",
+      "State": "running",
+      "Health": "healthy",
+      "ExitCode": 0
+    },
+    {
+      "Name": "day28-full-lowmem-20261216-vllm-embedding-1",
+      "Service": "vllm-embedding",
+      "State": "running",
+      "Health": "healthy",
+      "ExitCode": 0
+    }
+  ],
+  "docker_stats": [
+    {
+      "BlockIO": "10.5MB / 28.7kB",
+      "CPUPerc": "9.91%",
+      "Container": "4a6b518e633d48df30758606356543a660093a57182b503d3974f76c7e0661a2",
+      "ID": "4a6b518e633d",
+      "MemPerc": "28.61%",
+      "MemUsage": "146.5MiB / 512MiB",
+      "Name": "day28-full-lowmem-20261216-agent-api-1",
+      "NetIO": "37.7kB / 82.5kB",
+      "PIDs": "7"
+    },
+    {
+      "BlockIO": "294MB / 330MB",
+      "CPUPerc": "0.11%",
+      "Container": "b2e4deeda8b4ddbdf03f47f422d33dc7e04db643c909913db8a919d804273fe8",
+      "ID": "b2e4deeda8b4",
+      "MemPerc": "38.04%",
+      "MemUsage": "684.7MiB / 1.758GiB",
+      "Name": "day28-full-lowmem-20261216-airflow-1",
+      "NetIO": "888kB / 572kB",
+      "PIDs": "6"
+    },
+    {
+      "BlockIO": "250MB / 181MB",
+      "CPUPerc": "53.16%",
+      "Container": "ea0f78476e07c6683eaf47145eb59f13753bd208a1e6c1f67b77ab5a88bcbb53",
+      "ID": "ea0f78476e07",
+      "MemPerc": "26.27%",
+      "MemUsage": "472.9MiB / 1.758GiB",
+      "Name": "day28-full-lowmem-20261216-airflow-scheduler-1",
+      "NetIO": "5.15MB / 4.85MB",
+      "PIDs": "14"
+    },
+    {
+      "BlockIO": "247MB / 339MB",
+      "CPUPerc": "9.72%",
+      "Container": "0dbe37000c9f410ea8dd8f8e1b2be779c0c2f5c70093738cdfde84c6a2de66bb",
+      "ID": "0dbe37000c9f",
+      "MemPerc": "33.83%",
+      "MemUsage": "507.5MiB / 1.465GiB",
+      "Name": "day28-full-lowmem-20261216-clickhouse-1",
+      "NetIO": "501kB / 234kB",
+      "PIDs": "718"
+    },
+    {
+      "BlockIO": "465MB / 74.8MB",
+      "CPUPerc": "1.58%",
+      "Container": "a26b17a857556adac4673a873f98f3f97d9a64c2f1b43f5807d69a3c0e554773",
+      "ID": "a26b17a85755",
+      "MemPerc": "38.26%",
+      "MemUsage": "497.4MiB / 1.27GiB",
+      "Name": "day28-full-lowmem-20261216-connect-1",
+      "NetIO": "932kB / 2.22MB",
+      "PIDs": "68"
+    },
+    {
+      "BlockIO": "158MB / 111MB",
+      "CPUPerc": "0.21%",
+      "Container": "cbe54035caf2d571b0d59303ba4e8f4f935cab1981ea75a349a0ce02e167c29f",
+      "ID": "cbe54035caf2",
+      "MemPerc": "21.63%",
+      "MemUsage": "110.8MiB / 512MiB",
+      "Name": "day28-full-lowmem-20261216-grafana-1",
+      "NetIO": "34.6MB / 1.3MB",
+      "PIDs": "25"
+    },
+    {
+      "BlockIO": "159MB / 164MB",
+      "CPUPerc": "2.77%",
+      "Container": "b4861bc03cab2a5b13882d55f5c861b68f9a70ec42fbf898a679a22c546997e7",
+      "ID": "b4861bc03cab",
+      "MemPerc": "24.12%",
+      "MemUsage": "289.4MiB / 1.172GiB",
+      "Name": "day28-full-lowmem-20261216-kafka-1",
+      "NetIO": "2.07MB / 2.14MB",
+      "PIDs": "92"
+    },
+    {
+      "BlockIO": "242MB / 424MB",
+      "CPUPerc": "3.40%",
+      "Container": "72d1735a86e6708119d556eb5db5454960842b8e1d635c228e99bcb6715e2df8",
+      "ID": "72d1735a86e6",
+      "MemPerc": "27.12%",
+      "MemUsage": "555.5MiB / 2GiB",
+      "Name": "day28-full-lowmem-20261216-langfuse-web-1",
+      "NetIO": "599kB / 1.21MB",
+      "PIDs": "29"
+    },
+    {
+      "BlockIO": "98.7MB / 59.8MB",
+      "CPUPerc": "5.25%",
+      "Container": "83bb1bb5d2ab53b3d154e01302c341fe3d733b0296a785370517b100ddbc976b",
+      "ID": "83bb1bb5d2ab",
+      "MemPerc": "22.59%",
+      "MemUsage": "338.8MiB / 1.465GiB",
+      "Name": "day28-full-lowmem-20261216-langfuse-worker-1",
+      "NetIO": "5.32MB / 15.8MB",
+      "PIDs": "29"
+    },
+    {
+      "BlockIO": "373MB / 469MB",
+      "CPUPerc": "0.18%",
+      "Container": "e9aba3de863807c1fbcaf3cb343379cc5ba3a3c103d9dc43374d53e702bf727e",
+      "ID": "e9aba3de8638",
+      "MemPerc": "30.04%",
+      "MemUsage": "615.2MiB / 2GiB",
+      "Name": "day28-full-lowmem-20261216-litellm-1",
+      "NetIO": "1.06MB / 1.37MB",
+      "PIDs": "48"
+    },
+    {
+      "BlockIO": "32.7MB / 4.1kB",
+      "CPUPerc": "0.26%",
+      "Container": "0788bc0d83a24150a9d4a6e5da0e8a5ea15d49a98d81259c4e23d1656922779c",
+      "ID": "0788bc0d83a2",
+      "MemPerc": "17.82%",
+      "MemUsage": "68.43MiB / 384MiB",
+      "Name": "day28-full-lowmem-20261216-mcp-actions-1",
+      "NetIO": "9.96kB / 25.4kB",
+      "PIDs": "1"
+    },
+    {
+      "BlockIO": "10.8MB / 0B",
+      "CPUPerc": "0.21%",
+      "Container": "569b52b094a6c95d57b94f94ed186966bfa6d5eb248090bbe10df75ce3ccb002",
+      "ID": "569b52b094a6",
+      "MemPerc": "14.94%",
+      "MemUsage": "57.38MiB / 384MiB",
+      "Name": "day28-full-lowmem-20261216-mcp-data-1",
+      "NetIO": "10.6kB / 23.1kB",
+      "PIDs": "1"
+    },
+    {
+      "BlockIO": "19.3MB / 0B",
+      "CPUPerc": "0.18%",
+      "Container": "426d01743c1faa2d49f11b1763f788d5af7d6e3ca4da27a13cbe6264c3ae01af",
+      "ID": "426d01743c1f",
+      "MemPerc": "15.93%",
+      "MemUsage": "61.15MiB / 384MiB",
+      "Name": "day28-full-lowmem-20261216-mcp-knowledge-1",
+      "NetIO": "10.6kB / 23.1kB",
+      "PIDs": "1"
+    },
+    {
+      "BlockIO": "114MB / 17.5MB",
+      "CPUPerc": "1.53%",
+      "Container": "904db7f9e1673af5dff1bba15237d7e910b580683d93f518550e3048de3b496a",
+      "ID": "904db7f9e167",
+      "MemPerc": "14.93%",
+      "MemUsage": "119.4MiB / 800MiB",
+      "Name": "day28-full-lowmem-20261216-minio-1",
+      "NetIO": "946kB / 2.74MB",
+      "PIDs": "21"
+    },
+    {
+      "BlockIO": "251MB / 20.3MB",
+      "CPUPerc": "0.22%",
+      "Container": "cc4ab669c1fc883e0bd0bbec34f29b5b2ba24f701eac9de2ee65d5a5ca3b87ae",
+      "ID": "cc4ab669c1fc",
+      "MemPerc": "6.92%",
+      "MemUsage": "141.7MiB / 2GiB",
+      "Name": "day28-full-lowmem-20261216-pipeline-1",
+      "NetIO": "4.55MB / 1.06MB",
+      "PIDs": "49"
+    },
+    {
+      "BlockIO": "68.1MB / 256MB",
+      "CPUPerc": "3.77%",
+      "Container": "76f75e46e562ba17e0614c09f0a56171a0e6a20e33f31cfdf21ec70dc4e4236f",
+      "ID": "76f75e46e562",
+      "MemPerc": "12.36%",
+      "MemUsage": "126.5MiB / 1GiB",
+      "Name": "day28-full-lowmem-20261216-postgres-1",
+      "NetIO": "10.2MB / 8.98MB",
+      "PIDs": "39"
+    },
+    {
+      "BlockIO": "51.7MB / 5.99MB",
+      "CPUPerc": "0.37%",
+      "Container": "3f430e745cf4b9c9eb5ae33b40d32a3123b0b49b213cecbd41874f5d788fffd8",
+      "ID": "3f430e745cf4",
+      "MemPerc": "10.48%",
+      "MemUsage": "53.63MiB / 512MiB",
+      "Name": "day28-full-lowmem-20261216-prometheus-1",
+      "NetIO": "617kB / 150kB",
+      "PIDs": "22"
+    },
+    {
+      "BlockIO": "50.1MB / 36.2MB",
+      "CPUPerc": "0.31%",
+      "Container": "1e0b70192c42a7a32dda40b66f281e41c0d265dbcfc4ee3c0a24561ab6518d36",
+      "ID": "1e0b70192c42",
+      "MemPerc": "6.32%",
+      "MemUsage": "64.76MiB / 1GiB",
+      "Name": "day28-full-lowmem-20261216-qdrant-1",
+      "NetIO": "300kB / 145kB",
+      "PIDs": "62"
+    },
+    {
+      "BlockIO": "11.8MB / 877kB",
+      "CPUPerc": "0.70%",
+      "Container": "65253e047691e7ad446968a8b62ca846b8cbac1d253eb219b0d0d52abf9c77c1",
+      "ID": "65253e047691",
+      "MemPerc": "3.44%",
+      "MemUsage": "8.809MiB / 256MiB",
+      "Name": "day28-full-lowmem-20261216-redis-1",
+      "NetIO": "12.9MB / 3.81MB",
+      "PIDs": "5"
+    },
+    {
+      "BlockIO": "19.5MB / 8.19kB",
+      "CPUPerc": "0.19%",
+      "Container": "ddb0136f312d2dec95f1665355ac3423c4f3db52fb428ac6d2d1e7d0f5622d31",
+      "ID": "ddb0136f312d",
+      "MemPerc": "17.46%",
+      "MemUsage": "67.06MiB / 384MiB",
+      "Name": "day28-full-lowmem-20261216-research-agent-1",
+      "NetIO": "9.82kB / 25.9kB",
+      "PIDs": "1"
+    },
+    {
+      "BlockIO": "41MB / 0B",
+      "CPUPerc": "0.54%",
+      "Container": "019fcc69006e8f3a4d9f5bbd686b4e73d564f4ba6aecec32f2439217ea5ff3b6",
+      "ID": "019fcc69006e",
+      "MemPerc": "14.94%",
+      "MemUsage": "57.35MiB / 384MiB",
+      "Name": "day28-full-lowmem-20261216-sandbox-runner-1",
+      "NetIO": "8.68kB / 29.7kB",
+      "PIDs": "2"
+    },
+    {
+      "BlockIO": "23.5MB / 462MB",
+      "CPUPerc": "4.11%",
+      "Container": "c845a6ad2a88aedf75c0322224d246381397dbb1d1f1a81bdac54d6bfd576eda",
+      "ID": "c845a6ad2a88",
+      "MemPerc": "19.12%",
+      "MemUsage": "478MiB / 2.441GiB",
+      "Name": "day28-full-lowmem-20261216-vllm-embedding-1",
+      "NetIO": "10.9kB / 209kB",
+      "PIDs": "24"
+    }
+  ],
+  "targets": [
+    {
+      "job": "agent-api",
+      "health": "up"
+    },
+    {
+      "job": "litellm",
+      "health": "up"
+    },
+    {
+      "job": "mcp-actions",
+      "health": "up"
+    },
+    {
+      "job": "mcp-data",
+      "health": "up"
+    },
+    {
+      "job": "mcp-knowledge",
+      "health": "up"
+    },
+    {
+      "job": "pipeline",
+      "health": "up"
+    },
+    {
+      "job": "prometheus",
+      "health": "up"
+    },
+    {
+      "job": "qdrant",
+      "health": "up"
+    },
+    {
+      "job": "research-agent",
+      "health": "up"
+    },
+    {
+      "job": "sandbox-runner",
+      "health": "up"
+    }
+  ],
+  "rules": [
+    {
+      "name": "day28-slo",
+      "rules": [
+        {
+          "name": "day28:availability_1h",
+          "health": "ok",
+          "state": null
+        },
+        {
+          "name": "day28:latency_p95_5m",
+          "health": "ok",
+          "state": null
+        },
+        {
+          "name": "AgentAvailabilityLow",
+          "health": "ok",
+          "state": "inactive"
+        },
+        {
+          "name": "AgentLatencyHigh",
+          "health": "ok",
+          "state": "inactive"
+        },
+        {
+          "name": "PipelineStalled",
+          "health": "ok",
+          "state": "inactive"
+        },
+        {
+          "name": "PipelineErrors",
+          "health": "ok",
+          "state": "inactive"
+        },
+        {
+          "name": "ScrapeDown",
+          "health": "ok",
+          "state": "inactive"
+        }
+      ]
+    }
+  ]
+}
